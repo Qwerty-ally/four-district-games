@@ -85,6 +85,15 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .tools-row { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
 .timer { font-family: var(--mono); font-size: 1.3rem; font-variant-numeric: tabular-nums; color: var(--ink); border: 1px solid var(--coal-3); padding: .1rem .5rem; }
 .keys { font-family: var(--mono); font-size: 11px; color: var(--ash); }
+.wall-wrap { position: relative; flex: 1; min-height: 60vh; display: flex; flex-direction: column; }
+.wall-wrap .wall { flex: 1; }
+.soon { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; text-align: center; padding: 1rem;
+  background: radial-gradient(circle at 50% 45%, #2a1f0c, var(--coal) 70%); border: 1px solid var(--coal-3); }
+.soon h2 { font-size: clamp(3.5rem, 13vw, 9rem); font-weight: 900; }
+.soon .count-big { font-family: var(--display); font-weight: 900; font-size: clamp(6rem, 30vw, 18rem); line-height: .9; }
+.soon p { margin: 0; color: var(--ash); }
+.soon .seal { width: 110px; height: 110px; }
+.go-btn { font-family: var(--display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; padding: .5rem 1.6rem; }
 .areas { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
 .area { background: var(--coal-2); border: 2px solid var(--coal-3); padding: .8rem .6rem; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.25rem; text-transform: uppercase; text-align: left; }
 .area[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: linear-gradient(180deg, rgba(217,173,66,.14), var(--coal-2)); }
@@ -157,6 +166,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     <button class="btn small" type="button" id="followBtn">Follow action</button>
     <button class="btn small" type="button" id="cycleBtn">Auto-cycle</button>
     <button class="btn small" type="button" id="hideBtn">Hide empty areas</button>
+    <button class="btn small" type="button" id="soonBtn">Starting soon</button>
   </div>
   <div class="keys">Keys: 1–9 show that area big · 0 show all · F follow action · C auto-cycle · M motion alerts</div>
   <div class="join" id="join">
@@ -172,7 +182,17 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
       <div class="link" id="joinLink"></div>
     </div>
   </div>
-  <div class="wall" id="wall"></div>
+  <div class="wall-wrap">
+    <div class="wall" id="wall"></div>
+    <div class="soon" id="soon">
+      <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#d9ad42" stroke-width="5"/><circle cx="50" cy="50" r="39" fill="none" stroke="#d9ad42" stroke-width="1.5"/><path d="M30 30 L70 70 M70 30 L30 70 M50 22 V78" stroke="#d9ad42" stroke-width="3" stroke-linecap="round"/></svg>
+      <div class="label">The Games</div>
+      <h2 class="gold" id="soonTitle">Starting soon</h2>
+      <p id="soonCount">0 of 9 cameras ready</p>
+      <p id="soonHint">Waiting for the Living Room camera to press GO.</p>
+      <button class="btn small" type="button" id="startNow">Start now</button>
+    </div>
+  </div>
 </section>
 
 <!-- CAMERA SETUP -->
@@ -195,6 +215,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     <span class="dot"></span><span class="who" id="liveName">Camera</span>
     <span class="pill wait" id="livePill">Connecting…</span>
     <span class="spacer" style="flex:1"></span>
+    <button class="btn primary go-btn" type="button" id="goBtn" hidden>GO</button>
     <button class="btn small" type="button" id="flipBtn">Flip camera</button>
     <button class="btn small" type="button" id="stopBtn">Stop</button>
   </div>
@@ -234,6 +255,7 @@ function startWatch(room) {
   if (wPeer) { wPeer.destroy(); wPeer = null; }
   $("wall").innerHTML = ""; $("wall").classList.remove("spot"); tiles.clear(); slots.clear();
   AREAS.forEach(a => slots.set(a.toLowerCase(), makeTile(a, true)));
+  conns.clear(); setSoon();
   updateCount();
   room = room || store.get("arena-room") || newRoom();
   store.set("arena-room", room);
@@ -250,6 +272,13 @@ function startWatch(room) {
   wPeer.on("error", e => {
     if (e.type === "unavailable-id") $("wStatus").textContent = "This code is already open on another watch screen. Tap New code.";
     else if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") { $("wStatus").textContent = "No connection. Retrying…"; setTimeout(() => startWatch(room), 4000); }
+  });
+  wPeer.on("connection", conn => {
+    conns.add(conn);
+    conn.on("open", () => { try { conn.send({ type: "state", started }); } catch {} });
+    conn.on("data", d => { if (d && d.type === "go") goShow(); else if (d && d.type === "soon") setSoon(); });
+    conn.on("close", () => conns.delete(conn));
+    conn.on("error", () => conns.delete(conn));
   });
   wPeer.on("call", call => {
     call.answer();
@@ -304,6 +333,7 @@ function removeTile(id) {
 function updateCount() {
   const n = tiles.size;
   $("camCount").textContent = `${n} of ${AREAS.length} areas live`;
+  $("soonCount").textContent = `${n} of ${AREAS.length} cameras ready`;
   $("join").hidden = n > 0 && !joinPinned;
 }
 /* ---- Watch tools: spotlight, motion, follow, cycle, snapshot, record, timer ---- */
@@ -423,12 +453,65 @@ addEventListener("keydown", e => {
   else if (k === "m") $("motionBtn").click();
 });
 
+/* ---- Starting soon / GO ---- */
+let started = false, counting = false; const conns = new Set();
+function broadcast() { conns.forEach(c => { try { c.open && c.send({ type: "state", started }); } catch {} }); }
+function setSoon() {
+  started = false; counting = false;
+  $("soon").hidden = false;
+  $("soon").innerHTML = $("soon").dataset.tpl || $("soon").innerHTML;
+  $("soon").dataset.tpl = $("soon").innerHTML;
+  $("startNow").onclick = goShow;
+  updateCount();
+  $("soonBtn").classList.add("on");
+  broadcast();
+}
+function goShow() {
+  if (started || counting) return;
+  counting = true;
+  const s = $("soon");
+  const steps = ["3", "2", "1", "GO!"];
+  steps.forEach((txt, i) => setTimeout(() => {
+    if (!counting) return;
+    s.innerHTML = `<div class="label">The Games begin in</div><div class="count-big gold">${txt}</div>`;
+    { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = i === 3 ? 990 : 520; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + (i === 3 ? .6 : .2)); o.stop(actx.currentTime + (i === 3 ? .6 : .2)); } catch {} }
+  }, i * 1000));
+  setTimeout(() => {
+    if (!counting) return;
+    counting = false; started = true;
+    s.hidden = true; $("soonBtn").classList.remove("on");
+    setMode(null); spotlight(null);
+    gElapsed = 0; gLast = Date.now(); gRun = true; $("gTimer").textContent = "00:00"; $("gStart").textContent = "Pause timer"; $("gStart").classList.add("on");
+    broadcast();
+  }, steps.length * 1000);
+}
+$("soonBtn").onclick = () => setSoon();
+
 let joinPinned = false;
 $("showJoin").onclick = () => { joinPinned = !joinPinned; $("join").hidden = !joinPinned && tiles.size > 0; $("showJoin").classList.toggle("on", joinPinned); };
 $("newCode").onclick = () => startWatch(newRoom());
 $("fullBtn").onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d))?.catch?.(() => {}); };
 
 /* ---------------- CAMERA ---------------- */
+let dConn = null, gameStarted = false;
+const isGoCam = () => camName.toLowerCase() === "living room";
+function updateGo() {
+  $("goBtn").hidden = !isGoCam();
+  $("goBtn").textContent = gameStarted ? "Back to starting soon" : "GO";
+  $("goBtn").style.fontSize = gameStarted ? "1rem" : "";
+}
+function openData() {
+  if (!cPeer || cPeer.disconnected || (dConn && dConn.open)) return;
+  const c = cPeer.connect(peerIdFor(camRoom), { reliable: true });
+  dConn = c;
+  c.on("data", d => { if (d && d.type === "state") { gameStarted = !!d.started; updateGo(); } });
+  c.on("close", () => { if (dConn === c) dConn = null; });
+  c.on("error", () => { if (dConn === c) dConn = null; });
+}
+$("goBtn").onclick = () => {
+  if (!dConn || !dConn.open) { openData(); pill("Not connected to the watch screen yet", "bad"); return; }
+  try { dConn.send({ type: gameStarted ? "soon" : "go" }); } catch {}
+};
 let cPeer = null, cCall = null, cStream = null, facing = "environment", retryT = null, live = false, wake = null, camName = "", camRoom = "";
 function pill(text, cls) { $("livePill").textContent = text; $("livePill").className = "pill " + cls; }
 async function getStream() {
@@ -448,6 +531,7 @@ async function goLive() {
   catch (e) { $("camErr").textContent = "Camera blocked. Allow camera access for this site in your browser settings, then try again."; return; }
   store.set("arena-cam-name", camName); store.set("arena-room", camRoom);
   live = true; show("live");
+  gameStarted = false; updateGo();
   $("liveName").textContent = camName; $("preview").srcObject = cStream; $("preview").play().catch(() => {});
   keepAwake();
   pill("Connecting…", "wait");
@@ -464,6 +548,7 @@ function connect() {
   if (!live || !cPeer || cPeer.disconnected) return;
   clearTimeout(retryT);
   if (cCall) { try { cCall.close(); } catch {} }
+  openData();
   const call = cPeer.call(peerIdFor(camRoom), cStream, { metadata: { name: camName } });
   cCall = call;
   if (!call) return retry();
@@ -495,6 +580,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && li
 function stopCam() {
   live = false; clearTimeout(retryT);
   try { cCall && cCall.close(); } catch {}
+  try { dConn && dConn.close(); } catch {}
+  dConn = null;
   try { cPeer && cPeer.destroy(); } catch {}
   cStream && cStream.getTracks().forEach(t => t.stop());
   cPeer = cCall = cStream = null;
