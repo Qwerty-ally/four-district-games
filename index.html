@@ -164,6 +164,20 @@ td.sub { color: var(--ash); font-size: .9rem; }
 .rush-bar .btn { font-size: 1.1rem; padding: .8rem 1.4rem; }
 .score { font-family: var(--mono); color: var(--ember); }
 .got-flash { color: var(--heal); }
+.bad-flash { color: var(--hurt); }
+.grab-label.trap { color: var(--hurt); font-weight: 600; font-size: 1.1rem; }
+.trap-name { color: var(--hurt); }
+.grab-icons { display: flex; gap: 1rem; }
+.grab-icons .grab-icon { width: clamp(90px, 18vw, 160px); height: clamp(90px, 18vw, 160px); }
+.rlives { display: flex; gap: 6px; }
+.rl { width: 26px; height: 14px; background: var(--coal-3); }
+.rl.on { background: var(--ember); }
+.rush.hurt { animation: hurt .45s; }
+@keyframes hurt { 0% { box-shadow: inset 0 0 0 100vmax rgba(196,67,47,.45); transform: translateX(-12px); } 25% { transform: translateX(12px); } 50% { transform: translateX(-6px); } 100% { box-shadow: inset 0 0 0 100vmax rgba(196,67,47,0); transform: none; } }
+.hard-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .5rem; }
+.hard-rules div { border: 1px solid var(--coal-3); padding: .6rem .75rem; font-size: .92rem; min-width: 0; }
+.hard-rules b { display: block; color: var(--ember); }
+.hard-rules b.red { color: var(--hurt); }
 @keyframes pulse { to { transform: scale(1.08); } }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
@@ -320,11 +334,18 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
             <li>The screen counts down <b>3, 2, 1</b>, then says <b>RUN</b>. Run to the pile.</li>
             <li>3 seconds later, weapons start flying. Grab the one the screen calls out, in real life, then tap <b>Got it</b>.</li>
           </ol>
+          <div class="hard-rules">
+            <div><b>3 lives.</b> Too slow or tapping on a trap costs a life. Lose all 3 and you're eliminated.</div>
+            <div><b class="red">Don't grab.</b> Red calls are traps. Don't touch that weapon and don't tap. Let the timer run out.</div>
+            <div><b>Grab both.</b> Grab two weapons at once, then tap.</div>
+            <div><b>Trick pictures.</b> Sometimes the picture is the wrong weapon. Read the word.</div>
+            <div><b>It speeds up.</b> Every call is faster than the last.</div>
+          </div>
           <div class="opts">
             <label for="speed"><span class="label">Speed</span>
-              <select id="speed"><option value="4000">Easy (4 sec)</option><option value="2500" selected>Normal (2.5 sec)</option><option value="1500">Crazy (1.5 sec)</option></select></label>
-            <label for="rounds"><span class="label">Weapons to grab</span>
-              <select id="rounds"><option>5</option><option selected>10</option><option>20</option></select></label>
+              <select id="speed"><option value="2000" selected>Hard (2 sec)</option><option value="1400">Brutal (1.4 sec)</option><option value="950">Insane (under 1 sec)</option></select></label>
+            <label for="rounds"><span class="label">Calls</span>
+              <select id="rounds"><option>15</option><option selected>25</option><option>40</option></select></label>
             <button class="btn gold go" id="startRush" type="button">Start</button>
           </div>
           <span class="label" id="rushNote"></span>
@@ -568,13 +589,22 @@ function beep(freq = 660, dur = .15, vol = .25) {
 const later = (fn, ms) => { const t = setTimeout(fn, ms); R.timers.push(t); return t; };
 function buildCalls(n) {
   const mine = myWeapons(), pool = [...WEAPONS.map(w => w.id), ...mine, ...mine];
-  const out = [];
-  while (out.length < n) { const id = pool[Math.floor(Math.random() * pool.length)]; if (id !== out[out.length - 1]) out.push(id); }
+  const pick = not => { let id; do { id = pool[Math.floor(Math.random() * pool.length)]; } while (id === not); return id; };
+  const out = []; let last = null;
+  for (let i = 0; i < n; i++) {
+    const r = Math.random(), early = i < 2;
+    let c;
+    if (!early && r < .2) c = { type: "trap", id: pick(last) };
+    else if (!early && r < .38) { const a = pick(last); c = { type: "double", id: a, id2: pick(a) }; }
+    else c = { type: "grab", id: pick(last) };
+    if (!early && c.type !== "double" && Math.random() < .3) c.icon = pick(c.id);
+    last = c.id; out.push(c);
+  }
   return out;
 }
 function startRush() {
   const n = +document.getElementById("rounds").value, ms = +document.getElementById("speed").value;
-  R = { calls: buildCalls(n), ms, i: -1, score: 0, got: false, timers: [], raf: 0, fly: [], speed: 0 };
+  R = { calls: buildCalls(n), ms, i: -1, score: 0, lives: 3, got: false, cur: null, timers: [], raf: 0, fly: [], speed: 0 };
   rushEl.hidden = false; document.body.style.overflow = "hidden";
   bar.innerHTML = `<button class="btn ghost" type="button" id="stopRush">Stop</button>`;
   flyersEl.innerHTML = "";
@@ -585,13 +615,13 @@ function startRush() {
 }
 function startChaos() {
   const W = innerWidth, H = innerHeight;
-  R.fly = Array.from({ length: reduce ? 7 : 16 }, (_, k) => {
+  R.fly = Array.from({ length: reduce ? 7 : 28 }, (_, k) => {
     const id = WEAPONS[k % WEAPONS.length].id;
     const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     el.innerHTML = `<use href="#w-${id}"/>`; flyersEl.appendChild(el);
-    return { el, x: Math.random() * (W - 64), y: Math.random() * (H - 64), vx: (Math.random() - .5) * 9, vy: (Math.random() - .5) * 9, r: Math.random() * 360, vr: (Math.random() - .5) * 14 };
+    return { el, x: Math.random() * (W - 64), y: Math.random() * (H - 64), vx: (Math.random() - .5) * 13, vy: (Math.random() - .5) * 13, r: Math.random() * 360, vr: (Math.random() - .5) * 20 };
   });
-  R.speed = reduce ? .15 : 1;
+  R.speed = reduce ? .15 : 1.3;
   const tick = () => {
     const W = innerWidth - 64, H = innerHeight - 64;
     for (const f of R.fly) {
@@ -606,45 +636,73 @@ function startChaos() {
   bar.innerHTML = `<button class="btn gold go" type="button" id="gotIt">Got it!</button><button class="btn ghost" type="button" id="stopRush">Stop</button>`;
   nextCall();
 }
+const livesHtml = () => `<div class="rlives" aria-label="${R.lives} lives left">${[0, 1, 2].map(i => `<span class="rl ${i < R.lives ? "on" : ""}"></span>`).join("")}</div>`;
 function nextCall() {
   R.timers.forEach(clearTimeout); R.timers = [];
   R.i++; R.got = false;
-  if (R.i >= R.calls.length) return finishRush();
-  if (!reduce) R.speed = 1 + R.i * .12;
-  const w = wById(R.calls[R.i]);
-  const mine = myWeapons().includes(w.id);
-  stage.innerHTML = `
-    <div class="grab-label">Grab the</div>
-    <svg class="grab-icon pop" aria-hidden="true"><use href="#w-${w.id}"/></svg>
-    <div class="grab-name gold-text pop">${w.name}</div>
-    ${mine ? `<div class="grab-sub">Your specialty!</div>` : ""}
+  if (R.i >= R.calls.length) return finishRush(true);
+  if (!reduce) R.speed = 1.3 + R.i * .18;
+  const c = R.calls[R.i]; R.cur = c;
+  const t = Math.max(R.ms * .5, R.ms * Math.pow(.96, R.i)) * (c.type === "double" ? 1.6 : 1);
+  const w = wById(c.id), w2 = c.id2 ? wById(c.id2) : null;
+  const mine = myWeapons().includes(c.id) || (c.id2 && myWeapons().includes(c.id2));
+  const label = c.type === "trap" ? `<div class="grab-label trap">Don't grab the</div>` : c.type === "double" ? `<div class="grab-label">Grab both</div>` : `<div class="grab-label">Grab the</div>`;
+  const icons = c.type === "double"
+    ? `<div class="grab-icons"><svg class="grab-icon pop" aria-hidden="true"><use href="#w-${c.id}"/></svg><svg class="grab-icon pop" aria-hidden="true"><use href="#w-${c.id2}"/></svg></div>`
+    : `<svg class="grab-icon pop" aria-hidden="true"><use href="#w-${c.icon || c.id}"/></svg>`;
+  const name = c.type === "double" ? `${w.name} + ${w2.name}` : w.name;
+  stage.innerHTML = `${label}${icons}
+    <div class="grab-name pop ${c.type === "trap" ? "trap-name" : "gold-text"}">${name}</div>
+    ${mine && c.type !== "trap" ? `<div class="grab-sub">Your specialty!</div>` : ""}
     <div class="timebar"><div id="tb"></div></div>
-    <div class="score">${R.i + 1} of ${R.calls.length} · grabbed ${R.score}</div>`;
+    ${livesHtml()}
+    <div class="score">${R.i + 1} of ${R.calls.length} · ${R.score} points</div>`;
   const tb = document.getElementById("tb");
   tb.style.transition = "none"; tb.style.width = "100%"; tb.offsetWidth;
-  tb.style.transition = `width ${R.ms}ms linear`; tb.style.width = "0%";
-  beep(mine ? 990 : 740, .12);
-  later(nextCall, R.ms);
+  tb.style.transition = `width ${t}ms linear`; tb.style.width = "0%";
+  if (c.type === "trap") beep(220, .25, .3); else beep(mine ? 990 : 740, .12);
+  later(timeUp, t);
+}
+function say(msg, cls) {
+  const s = stage.querySelector(".score"); if (s) { s.textContent = msg; s.className = "score " + cls; }
+}
+function timeUp() {
+  const c = R.cur; if (!c) return; R.cur = null;
+  if (c.type === "trap") { R.score++; beep(1200, .08); say(`Dodged the trap! ${R.score} points`, "got-flash"); later(nextCall, 300); }
+  else loseLife("Too slow!");
 }
 function gotIt() {
-  if (!R || R.got || R.i < 0 || R.i >= R.calls.length) return;
-  R.got = true; R.score++; beep(1200, .08);
-  const s = stage.querySelector(".score"); if (s) { s.textContent = `Got it! ${R.score} grabbed`; s.classList.add("got-flash"); }
+  if (!R || R.got || !R.cur) return;
+  R.got = true; const c = R.cur; R.cur = null;
   R.timers.forEach(clearTimeout); R.timers = [];
-  later(nextCall, 400);
+  if (c.type === "trap") return loseLife("That was a trap!");
+  R.score++; beep(1200, .08); say(`Got it! ${R.score} points`, "got-flash");
+  later(nextCall, 300);
 }
-function finishRush() {
-  cancelAnimationFrame(R.raf); R.speed = 0;
-  const n = R.calls.length, pct = R.score / n;
-  const msg = pct === 1 ? "Perfect! Ready for the arena." : pct >= .7 ? "Strong run. A few more and you're unstoppable." : pct >= .4 ? "Not bad. Try again and get faster." : "Keep training, tribute.";
-  stage.innerHTML = `<div class="grab-label">Weapon Rush complete</div><div class="big gold-text pop">${R.score}/${n}</div><div class="grab-sub">${msg}</div>`;
+function loseLife(msg) {
+  R.lives--; beep(140, .4, .35);
+  rushEl.classList.remove("hurt"); void rushEl.offsetWidth; rushEl.classList.add("hurt");
+  const l = stage.querySelector(".rlives"); if (l) l.outerHTML = livesHtml();
+  say(`${msg} ${R.lives > 0 ? `${R.lives} ${R.lives === 1 ? "life" : "lives"} left` : ""}`, "bad-flash");
+  later(() => R.lives <= 0 ? finishRush(false) : nextCall(), 700);
+}
+function finishRush(survived) {
+  R.timers.forEach(clearTimeout); R.timers = []; cancelAnimationFrame(R.raf); R.speed = 0; R.cur = null;
+  const n = R.calls.length;
+  if (!survived) {
+    stage.innerHTML = `<div class="grab-label trap">Out of lives</div><div class="big pop" style="color:var(--hurt)">Eliminated</div><div class="grab-sub">You made it through ${R.i} of ${n} calls with ${R.score} points.</div>`;
+    beep(300, .2); setTimeout(() => beep(150, .6), 220);
+  } else {
+    const msg = R.lives === 3 ? "Flawless. Nobody in the arena can touch you." : R.lives === 2 ? "Survived with one hit. Strong run." : "Barely made it out alive.";
+    stage.innerHTML = `<div class="grab-label">You survived</div><div class="big gold-text pop">${R.score}/${n}</div>${livesHtml()}<div class="grab-sub">${msg}</div>`;
+    beep(660, .15); setTimeout(() => beep(990, .3), 180);
+  }
   bar.innerHTML = `<button class="btn gold go" type="button" id="againRush">Again</button><button class="btn ghost" type="button" id="stopRush">Close</button>`;
-  beep(660, .15); setTimeout(() => beep(990, .3), 180);
 }
 function stopRush() {
   if (!R) return;
   R.timers.forEach(clearTimeout); cancelAnimationFrame(R.raf); R = null;
-  rushEl.hidden = true; document.body.style.overflow = ""; flyersEl.innerHTML = ""; stage.innerHTML = "";
+  rushEl.hidden = true; rushEl.classList.remove("hurt"); document.body.style.overflow = ""; flyersEl.innerHTML = ""; stage.innerHTML = "";
 }
 document.getElementById("startRush").onclick = startRush;
 bar.addEventListener("click", e => {
