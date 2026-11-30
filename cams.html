@@ -69,6 +69,14 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .tile .tools { position: absolute; right: .5rem; top: .5rem; display: flex; gap: .35rem; }
 .tile .tools .btn { background: rgba(15,12,7,.75); }
 .tile.lost video { opacity: .3; }
+.tile .empty { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; background: repeating-linear-gradient(135deg, #14100a 0 12px, #1a150c 12px 24px); }
+.tile.off .empty { display: flex; }
+.tile.off video, .tile.off .tools, .tile.off .dot { display: none; }
+.tile.off { border-style: dashed; }
+.tile.off .tag { color: var(--ash); }
+.areas { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
+.area { background: var(--coal-2); border: 2px solid var(--coal-3); padding: .8rem .6rem; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.25rem; text-transform: uppercase; text-align: left; }
+.area[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: linear-gradient(180deg, rgba(217,173,66,.14), var(--coal-2)); }
 .tile.lost .tag::after { content: "signal lost"; font-family: var(--mono); font-size: 11px; color: var(--live); margin-left: .3rem; }
 .wall.spot .tile:not(.big) { display: none; }
 .wall.spot .tile.big { aspect-ratio: auto; height: calc(100vh - 140px); height: calc(100dvh - 140px); }
@@ -135,7 +143,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
       <div class="big-code" id="bigCode">----</div>
       <ol>
         <li>On each iPhone, iPad or Chrome, scan the QR code or open this page and tap <b>Camera</b>.</li>
-        <li>Type the room code, give the camera a name (like "Tree" or "Front door") and tap <b>Go live</b>.</li>
+        <li>Type the room code, tap the area that camera is in, and tap <b>Go live</b>.</li>
         <li>Allow the camera. It shows up here in a few seconds.</li>
       </ol>
       <div class="link" id="joinLink"></div>
@@ -149,7 +157,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   <div class="label">The Games · Camera</div>
   <h1>Set up this <span class="gold">camera</span></h1>
   <label class="field" for="roomIn"><span class="label">Room code (on the watch screen)</span><input id="roomIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></label>
-  <label class="field" for="nameIn"><span class="label">Camera name</span><input id="nameIn" maxlength="20" placeholder="Tree"></label>
+  <div class="field"><span class="label">Where is this camera?</span><div class="areas" id="areaPick"></div></div>
+  <label class="field" for="nameIn"><span class="label">Or type a different name</span><input id="nameIn" maxlength="24" placeholder="Living Room"></label>
   <label class="check" for="soundIn"><input type="checkbox" id="soundIn"> Send sound too</label>
   <button class="btn primary" type="button" id="goLive" style="font-size:1.2rem;padding:.9rem">Go live</button>
   <p class="err" id="camErr"></p>
@@ -176,6 +185,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
+const AREAS = ["2nd Floor Hallway", "1st Floor Hallway", "Basement Hallway", "Playroom", "Living Room", "Family Room"];
 const CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newRoom = () => Array.from({ length: 4 }, () => CH[Math.floor(Math.random() * CH.length)]).join("");
 const peerIdFor = room => "thegames-arena-" + room.toLowerCase();
@@ -196,10 +206,12 @@ function watchIce(call, { onLive, onLost, onDead }) {
 }
 
 /* ---------------- WATCH ---------------- */
-let wPeer = null; const tiles = new Map();
+let wPeer = null; const tiles = new Map(), slots = new Map();
 function startWatch(room) {
   if (wPeer) { wPeer.destroy(); wPeer = null; }
-  tiles.forEach(t => t.el.remove()); tiles.clear(); updateCount();
+  $("wall").innerHTML = ""; $("wall").classList.remove("spot"); tiles.clear(); slots.clear();
+  AREAS.forEach(a => slots.set(a.toLowerCase(), makeTile(a, true)));
+  updateCount();
   room = room || store.get("arena-room") || newRoom();
   store.set("arena-room", room);
   show("watch");
@@ -228,36 +240,46 @@ function startWatch(room) {
     });
   });
 }
+function makeTile(name, fixed) {
+  const el = document.createElement("div"); el.className = "tile off";
+  el.innerHTML = `<video autoplay playsinline muted></video>
+    <div class="empty"><span class="label">Waiting for camera</span></div>
+    <div class="tag"><span class="dot"></span><span class="nm"></span></div>
+    <div class="tools"><button class="btn small" type="button" data-act="sound">Sound off</button><button class="btn small" type="button" data-act="spot">Big</button></div>`;
+  el.querySelector(".nm").textContent = name;
+  $("wall").appendChild(el);
+  const t = { el, video: el.querySelector("video"), name, fixed, peer: null };
+  el.querySelector("[data-act=sound]").onclick = e => { t.video.muted = !t.video.muted; e.target.textContent = t.video.muted ? "Sound off" : "Sound on"; e.target.classList.toggle("on", !t.video.muted); };
+  el.querySelector("[data-act=spot]").onclick = e => {
+    const big = !el.classList.contains("big");
+    $("wall").querySelectorAll(".tile").forEach(x => { x.classList.remove("big"); x.querySelector("[data-act=spot]").textContent = "Big"; });
+    el.classList.toggle("big", big); $("wall").classList.toggle("spot", big);
+    e.target.textContent = big ? "Show all" : "Big";
+  };
+  return t;
+}
 function addTile(id, name, stream) {
   let t = tiles.get(id);
   if (!t) {
-    const el = document.createElement("div"); el.className = "tile";
-    el.innerHTML = `<video autoplay playsinline muted></video>
-      <div class="tag"><span class="dot"></span><span class="nm"></span></div>
-      <div class="tools"><button class="btn small" type="button" data-act="sound">Sound off</button><button class="btn small" type="button" data-act="spot">Big</button></div>`;
-    $("wall").appendChild(el);
-    t = { el, video: el.querySelector("video") }; tiles.set(id, t);
-    el.querySelector("[data-act=sound]").onclick = e => { t.video.muted = !t.video.muted; e.target.textContent = t.video.muted ? "Sound off" : "Sound on"; e.target.classList.toggle("on", !t.video.muted); };
-    el.querySelector("[data-act=spot]").onclick = e => {
-      const big = !el.classList.contains("big");
-      tiles.forEach(x => { x.el.classList.remove("big"); x.el.querySelector("[data-act=spot]").textContent = "Big"; });
-      el.classList.toggle("big", big); $("wall").classList.toggle("spot", big);
-      e.target.textContent = big ? "Show all" : "Big";
-    };
+    t = slots.get(name.toLowerCase());
+    if (!t || (t.peer && t.peer !== id)) t = makeTile(name, false);
+    t.peer = id; tiles.set(id, t);
   }
-  t.el.classList.remove("lost");
-  t.el.querySelector(".nm").textContent = name;
+  t.el.classList.remove("off", "lost");
   t.video.srcObject = stream; t.video.play().catch(() => {});
   updateCount();
 }
 function removeTile(id) {
   const t = tiles.get(id); if (!t) return;
-  if (t.el.classList.contains("big")) $("wall").classList.remove("spot");
-  t.el.remove(); tiles.delete(id); updateCount();
+  tiles.delete(id); t.peer = null;
+  if (t.el.classList.contains("big")) { t.el.classList.remove("big"); $("wall").classList.remove("spot"); t.el.querySelector("[data-act=spot]").textContent = "Big"; }
+  if (t.fixed) { t.video.srcObject = null; t.el.classList.remove("lost"); t.el.classList.add("off"); }
+  else t.el.remove();
+  updateCount();
 }
 function updateCount() {
   const n = tiles.size;
-  $("camCount").textContent = `${n} camera${n === 1 ? "" : "s"}`;
+  $("camCount").textContent = `${n} of ${AREAS.length} areas live`;
   $("join").hidden = n > 0 && !joinPinned;
 }
 let joinPinned = false;
@@ -277,8 +299,9 @@ async function getStream() {
 async function goLive() {
   $("camErr").textContent = "";
   camRoom = $("roomIn").value.trim().toUpperCase();
-  camName = $("nameIn").value.trim() || guessName();
+  camName = $("nameIn").value.trim();
   if (camRoom.length !== 4) { $("camErr").textContent = "Type the 4-letter room code from the watch screen."; return; }
+  if (!camName) { $("camErr").textContent = "Tap the area this camera is in."; return; }
   if (!navigator.mediaDevices?.getUserMedia) { $("camErr").textContent = "This browser can't use the camera. Open the page in Safari or Chrome over https."; return; }
   try { cStream = await getStream(); }
   catch (e) { $("camErr").textContent = "Camera blocked. Allow camera access for this site in your browser settings, then try again."; return; }
@@ -345,10 +368,18 @@ $("camBack").onclick = () => show("home");
 $("goLive").onclick = goLive;
 $("flipBtn").onclick = flip;
 $("stopBtn").onclick = stopCam;
+function markArea() {
+  const v = $("nameIn").value.trim().toLowerCase();
+  document.querySelectorAll("#areaPick .area").forEach(b => b.setAttribute("aria-pressed", b.textContent.toLowerCase() === v));
+}
+$("areaPick").innerHTML = AREAS.map(a => `<button class="area" type="button" aria-pressed="false">${a}</button>`).join("");
+$("areaPick").addEventListener("click", e => { const b = e.target.closest(".area"); if (!b) return; $("nameIn").value = b.textContent; markArea(); });
+$("nameIn").addEventListener("input", markArea);
 function openCamSetup(room) {
   show("cam");
   $("roomIn").value = room || "";
-  $("nameIn").value = store.get("arena-cam-name") || guessName();
+  $("nameIn").value = store.get("arena-cam-name") || "";
+  markArea();
 }
 const q = new URLSearchParams(location.search);
 if (q.get("role") === "cam") openCamSetup((q.get("room") || "").toUpperCase());
