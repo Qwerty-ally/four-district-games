@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Four District Games</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a field manual. Ember-lit header, district crests in a 4-up grid, armory table, live life tracker, training drills. */
+:root {
+  --coal: #15110e;
+  --coal-2: #211b17;
+  --coal-3: #2e2620;
+  --ink: #f0e7da;
+  --ash: #a3968a;
+  --ember: #e86a2c;
+  --d12: #e86a2c;
+  --d3: #5fb0e8;
+  --d1: #e2b34a;
+  --d7: #7fc46a;
+  --hurt: #e0473a;
+  --heal: #6fd39a;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--coal); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1; letter-spacing: .01em; }
+.label { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--ash); }
+button, select { font: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+
+/* Hero */
+.hero { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); padding-bottom: 2.5rem;
+  background: radial-gradient(120% 90% at 50% 110%, rgba(232,106,44,.35), transparent 60%), var(--coal); border-bottom: 1px solid var(--coal-3); }
+.hero h1 { font-size: clamp(3.2rem, 11vw, 7.5rem); font-weight: 900; text-transform: uppercase; }
+.hero h1 span { color: var(--ember); }
+.hero p { max-width: 60ch; color: var(--ash); margin: 1rem 0 0; font-size: 1.05rem; }
+.rules { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
+.chip { font-family: var(--mono); font-size: 13px; border: 1px solid var(--coal-3); background: var(--coal-2); padding: .35rem .7rem; border-radius: 999px; }
+.chip b { color: var(--ember); font-weight: 500; }
+
+section { padding-block: 3rem; border-bottom: 1px solid var(--coal-3); }
+.sec-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1.5rem; }
+.sec-head h2 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; text-transform: uppercase; }
+
+/* Districts */
+.districts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+@media (max-width: 900px) { .districts { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 460px) { .districts { grid-template-columns: 1fr; } }
+.crest { background: var(--coal-2); border: 1px solid var(--coal-3); border-top: 4px solid var(--c); padding: 1.25rem; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.crest svg { width: 72px; height: 72px; color: var(--c); }
+.crest .num { font-family: var(--display); font-weight: 900; font-size: 3.4rem; line-height: .9; color: var(--c); }
+.crest h3 { font-size: 1.6rem; font-weight: 800; }
+.crest .spec { font-size: .95rem; color: var(--ash); }
+.crest .spec b { color: var(--ink); font-weight: 600; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+
+/* Armory */
+.table-scroll { overflow-x: auto; border: 1px solid var(--coal-3); }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td { text-align: left; padding: .8rem 1rem; border-bottom: 1px solid var(--coal-3); vertical-align: middle; }
+th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--ash); font-weight: 500; background: var(--coal-2); }
+tr:last-child td { border-bottom: 0; }
+td.w { font-weight: 600; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.pips { display: inline-flex; gap: 3px; }
+.pip { width: 10px; height: 14px; background: var(--coal-3); }
+.pip.on { background: var(--hurt); }
+.pips .gap { width: 6px; }
+.tag { font-family: var(--mono); font-size: 11px; padding: .15rem .45rem; border: 1px solid var(--c); color: var(--c); white-space: nowrap; }
+.med { margin-top: 1rem; display: flex; gap: 1rem; align-items: center; background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1rem; flex-wrap: wrap; }
+.med strong { color: var(--heal); font-family: var(--display); font-size: 1.5rem; font-weight: 800; }
+.note { color: var(--ash); font-size: .9rem; margin-top: 1rem; max-width: 70ch; }
+
+/* Tracker */
+.players { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+@media (max-width: 720px) { .players { grid-template-columns: 1fr; } }
+.player { background: var(--coal-2); border: 1px solid var(--coal-3); border-left: 4px solid var(--c); padding: 1rem; display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.player.out { opacity: .55; }
+.player .row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.player h3 { font-size: 1.5rem; font-weight: 800; }
+.player h3 small { font-family: var(--mono); font-size: 12px; color: var(--c); font-weight: 500; margin-left: .4rem; letter-spacing: .08em; }
+.lives { display: flex; gap: .5rem; }
+.life { display: flex; gap: 2px; }
+.life i { width: 18px; height: 26px; background: var(--hurt); display: block; transition: background .25s; }
+.life i.gone { background: var(--coal-3); }
+.count { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 14px; }
+.status { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; padding: .2rem .5rem; }
+.status.alive { color: var(--heal); border: 1px solid var(--heal); }
+.status.dead { color: var(--hurt); border: 1px solid var(--hurt); }
+.controls { display: flex; gap: .5rem; flex-wrap: wrap; }
+select { background: var(--coal); color: var(--ink); border: 1px solid var(--coal-3); padding: .5rem; flex: 1 1 150px; min-width: 0; }
+.btn { border: 0; padding: .55rem .9rem; cursor: pointer; font-weight: 600; }
+.btn.hit { background: var(--hurt); color: #fff; }
+.btn.heal { background: var(--heal); color: #0c1f14; }
+.btn.ghost { background: transparent; color: var(--ash); border: 1px solid var(--coal-3); }
+.btn:hover { filter: brightness(1.1); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.log { margin-top: 1rem; background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1rem; font-family: var(--mono); font-size: 13px; max-height: 220px; overflow-y: auto; }
+.log ol { margin: 0; padding-left: 1.4rem; color: var(--ash); }
+.log li span { color: var(--ink); }
+.tracker-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
+
+/* Training */
+.stations { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+.station { background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1.1rem; min-width: 0; display: flex; flex-direction: column; gap: .6rem; }
+.station h3 { font-size: 1.4rem; font-weight: 800; display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
+.station h3 .tag { font-size: 10px; }
+.station ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
+.station label { display: flex; gap: .55rem; align-items: flex-start; cursor: pointer; font-size: .95rem; }
+.station input { margin-top: .3rem; accent-color: var(--ember); width: 16px; height: 16px; flex: none; }
+.station input:checked + span { color: var(--ash); text-decoration: line-through; }
+.progress { height: 4px; background: var(--coal-3); }
+.progress div { height: 100%; background: var(--ember); width: 0; transition: width .3s; }
+
+footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="sym-bow" viewBox="0 0 64 64"><path d="M20 6 C48 16 48 48 20 58" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="6" x2="20" y2="58" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="32" x2="58" y2="32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M58 32 L50 27 L50 37 Z" fill="currentColor"/><path d="M8 32 L3 27 M8 32 L3 37" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+    <symbol id="sym-gun" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="4" fill="currentColor"/><path d="M32 4 V18 M32 46 V60 M4 32 H18 M46 32 H60" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="sym-whip" viewBox="0 0 64 64"><path d="M8 56 L18 46" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M18 46 C30 34 50 44 52 30 C54 18 38 12 30 20 C24 26 32 34 38 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
+    <symbol id="sym-proj" viewBox="0 0 64 64"><path d="M6 54 Q26 4 50 22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M52 16 L55 23 L62 24 L57 29 L58 36 L52 32 L46 36 L47 29 L42 24 L49 23 Z" fill="currentColor"/><circle cx="8" cy="54" r="5" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="label">The Hunger Games · 4 tributes · 4 districts</div>
+    <h1>Four District<br><span>Games</span></h1>
+    <p>Four friends, four districts, one arena. Every tribute starts with 3 lives. Each weapon takes away part of a life, medicine gives some back, and the last tribute standing wins.</p>
+    <div class="rules">
+      <div class="chip"><b>3</b> lives each</div>
+      <div class="chip"><b>7</b> weapons</div>
+      <div class="chip">Medicine <b>+1</b> life</div>
+      <div class="chip">Last one standing <b>wins</b></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="districts">
+    <div class="wrap">
+      <div class="sec-head"><h2>The Districts</h2><span class="label">Tributes and specialties</span></div>
+      <div class="districts" id="districtGrid"></div>
+    </div>
+  </section>
+
+  <section id="armory">
+    <div class="wrap">
+      <div class="sec-head"><h2>The Armory</h2><span class="label">Weapons available in the arena</span></div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Weapon</th><th>Damage per hit</th><th>Life taken</th><th>Hits to knock out</th><th>Specialist</th></tr></thead>
+          <tbody id="armoryBody"></tbody>
+        </table>
+      </div>
+      <div class="med">
+        <strong>Medicine</strong>
+        <span>Heals <b>1 full life</b> per dose. You can never go above 3 lives, and you can't use medicine once you're out.</span>
+      </div>
+      <p class="note">Play safe: guns are foam dart blasters, the whip is a jump rope, knives are foam or cardboard, and sticks are pool noodles or foam. No hits to the head or face.</p>
+    </div>
+  </section>
+
+  <section id="tracker">
+    <div class="wrap">
+      <div class="sec-head"><h2>Life Tracker</h2><span class="label">Each block is 1/3 of a life</span></div>
+      <div class="players" id="players"></div>
+      <div class="tracker-foot">
+        <span class="label" id="winner">All tributes alive</span>
+        <button class="btn ghost" id="resetAll" type="button">Start a new game</button>
+      </div>
+      <div class="log"><div class="label" style="margin-bottom:.5rem">Arena log</div><ol id="log"></ol></div>
+    </div>
+  </section>
+
+  <section id="training">
+    <div class="wrap">
+      <div class="sec-head"><h2>Training Center</h2><span class="label">Check off drills before the games</span></div>
+      <div class="stations" id="stations"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">May the odds be ever in your favor. Tracker and training progress save on this device only.</div></footer>
+
+<script>
+const DISTRICTS = [
+  { num: 12, name: "Finn", spec: "Bow and Arrow", sym: "sym-bow", c: "--d12", motto: "Never misses twice." },
+  { num: 3,  name: "Emily", spec: "Guns", sym: "sym-gun", c: "--d3", motto: "Locked on target." },
+  { num: 1,  name: "Leila", spec: "Whips", sym: "sym-whip", c: "--d1", motto: "Crack first, ask later." },
+  { num: 7,  name: "Arvin", spec: "Projectiles", sym: "sym-proj", c: "--d7", motto: "Anything can be thrown." },
+];
+// damage is in thirds of a life; 3 lives = 9 thirds
+const WEAPONS = [
+  { id: "bow",   name: "Bow and Arrow", dmg: 3, label: "1",   d: 12 },
+  { id: "gun",   name: "Gun",           dmg: 3, label: "1",   d: 3 },
+  { id: "whip",  name: "Whip (jump rope)", dmg: 2, label: "2/3", d: 1 },
+  { id: "band",  name: "Rubber Band",   dmg: 2, label: "2/3", d: 7 },
+  { id: "knife", name: "Knife",         dmg: 2, label: "2/3", d: null },
+  { id: "long",  name: "Long Stick",    dmg: 1, label: "1/3", d: null },
+  { id: "short", name: "Short Stick",   dmg: 1, label: "1/3", d: null },
+];
+const MAX = 9, MED = 3;
+const TRAINING = [
+  { title: "Archery Range", d: 12, drills: ["Hit a target from 5 steps, 5 times in a row", "Hit a target from 10 steps", "Shoot while walking", "Shoot 3 arrows in under 15 seconds"] },
+  { title: "Blaster Range", d: 3, drills: ["Knock over 5 cups from 8 steps", "Reload in under 5 seconds", "Hit a moving target (someone walking)", "Shoot from behind cover and duck back"] },
+  { title: "Whip Circle", d: 1, drills: ["Jump rope 30 times without stopping", "Snap the rope at a cone 5 times", "Hit a target on your left and right", "Wrap the rope around a pole from 2 steps"] },
+  { title: "Throwing Line", d: 7, drills: ["Rubber band a can off a table from 6 steps", "Hit 3 different targets in a row", "Throw with your weak hand", "Hit a target while it swings"] },
+  { title: "Close Combat", d: null, drills: ["Block 5 stick swings in a row", "Practice knife tags on a dummy", "Long stick: tag a target 2 steps away", "Short stick: dodge and tag back"] },
+  { title: "Survival Skills", d: null, drills: ["Find 3 hiding spots in the arena", "Sprint to the medicine drop and back", "Hide for 2 minutes without being found", "Make an alliance plan (and a backup plan)"] },
+];
+
+const byNum = n => DISTRICTS.find(d => d.num === n);
+const col = d => d ? `var(${byNum(d).c})` : "var(--ash)";
+const store = {
+  get(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+// Districts
+document.getElementById("districtGrid").innerHTML = DISTRICTS.map(d => `
+  <article class="crest" style="--c: var(${d.c})">
+    <div class="top"><div class="num">${String(d.num).padStart(2, "0")}</div><svg aria-hidden="true"><use href="#${d.sym}"/></svg></div>
+    <div class="label">District ${d.num}</div>
+    <h3>${d.name}</h3>
+    <div class="spec">Specialty: <b>${d.spec}</b></div>
+    <div class="spec">${d.motto}</div>
+  </article>`).join("");
+
+// Armory
+const pips = dmg => { let h = ""; for (let i = 0; i < 3; i++) h += `<span class="pip ${i < dmg ? "on" : ""}"></span>`; return `<span class="pips" aria-label="${dmg} of 3 thirds">${h}</span>`; };
+document.getElementById("armoryBody").innerHTML = WEAPONS.map(w => `
+  <tr><td class="w">${w.name}</td><td>${pips(w.dmg)}</td><td class="n">${w.label} life</td><td class="n">${Math.ceil(MAX / w.dmg)} hits</td>
+  <td>${w.d ? `<span class="tag" style="--c:${col(w.d)}">District ${w.d}</span>` : `<span class="label">Anyone</span>`}</td></tr>`).join("");
+
+// Tracker
+let hp = store.get("fdg-hp", null) || Object.fromEntries(DISTRICTS.map(d => [d.num, MAX]));
+let log = store.get("fdg-log", []);
+const fmt = t => { const w = Math.floor(t / 3), r = t % 3; if (!t) return "0"; return (w ? w : "") + (r ? (w ? " " : "") + r + "/3" : ""); };
+const weaponOpts = WEAPONS.map(w => `<option value="${w.id}">${w.name} (−${w.label})</option>`).join("");
+
+function renderPlayers() {
+  document.getElementById("players").innerHTML = DISTRICTS.map(d => {
+    const t = hp[d.num], out = t <= 0;
+    let lives = "";
+    for (let l = 0; l < 3; l++) { let s = ""; for (let j = 0; j < 3; j++) s += `<i class="${l * 3 + j < t ? "" : "gone"}"></i>`; lives += `<span class="life">${s}</span>`; }
+    return `<article class="player ${out ? "out" : ""}" style="--c: var(${d.c})">
+      <div class="row"><h3>${d.name}<small>D${d.num}</small></h3><span class="status ${out ? "dead" : "alive"}">${out ? "Out" : "Alive"}</span></div>
+      <div class="row"><div class="lives" aria-label="${fmt(t)} of 3 lives">${lives}</div><span class="count">${fmt(t)} / 3 lives</span></div>
+      <div class="controls">
+        <select id="w-${d.num}" aria-label="Weapon that hit ${d.name}" ${out ? "disabled" : ""}>${weaponOpts}</select>
+        <button class="btn hit" type="button" data-hit="${d.num}" ${out ? "disabled" : ""}>Hit</button>
+        <button class="btn heal" type="button" data-heal="${d.num}" ${out || t >= MAX ? "disabled" : ""}>Medicine</button>
+      </div></article>`;
+  }).join("");
+  const alive = DISTRICTS.filter(d => hp[d.num] > 0);
+  document.getElementById("winner").textContent = alive.length === 1 ? `Victor: ${alive[0].name} of District ${alive[0].num}` : alive.length === 0 ? "No tributes left" : `${alive.length} tributes alive`;
+  document.getElementById("log").innerHTML = log.length ? log.map(e => `<li><span>${e}</span></li>`).join("") : `<li>No hits yet. Pick a weapon and press Hit when someone gets tagged.</li>`;
+  store.set("fdg-hp", hp); store.set("fdg-log", log);
+}
+document.getElementById("players").addEventListener("click", e => {
+  const hit = e.target.dataset.hit, heal = e.target.dataset.heal;
+  if (hit) {
+    const w = WEAPONS.find(x => x.id === document.getElementById("w-" + hit).value), d = byNum(+hit);
+    hp[hit] = Math.max(0, hp[hit] - w.dmg);
+    log.unshift(`${d.name} hit by ${w.name}: −${w.label} → ${fmt(hp[hit])} left${hp[hit] === 0 ? ". OUT!" : ""}`);
+  } else if (heal) {
+    const d = byNum(+heal);
+    hp[heal] = Math.min(MAX, hp[heal] + MED);
+    log.unshift(`${d.name} used medicine → ${fmt(hp[heal])} lives`);
+  } else return;
+  renderPlayers();
+});
+document.getElementById("resetAll").addEventListener("click", () => {
+  hp = Object.fromEntries(DISTRICTS.map(d => [d.num, MAX])); log = []; renderPlayers();
+});
+renderPlayers();
+
+// Training
+let done = store.get("fdg-train", {});
+function renderTraining() {
+  document.getElementById("stations").innerHTML = TRAINING.map((s, i) => {
+    const n = s.drills.filter((_, j) => done[`${i}-${j}`]).length;
+    return `<article class="station">
+      <h3>${s.title} ${s.d ? `<span class="tag" style="--c:${col(s.d)}">D${s.d} specialty</span>` : `<span class="label">Everyone</span>`}</h3>
+      <div class="progress" aria-hidden="true"><div style="width:${n / s.drills.length * 100}%"></div></div>
+      <ul>${s.drills.map((dr, j) => `<li><label><input type="checkbox" id="t-${i}-${j}" data-k="${i}-${j}" ${done[`${i}-${j}`] ? "checked" : ""}><span>${dr}</span></label></li>`).join("")}</ul>
+      <span class="label">${n} of ${s.drills.length} done</span></article>`;
+  }).join("");
+}
+document.getElementById("stations").addEventListener("change", e => {
+  const k = e.target.dataset.k; if (!k) return;
+  done[k] = e.target.checked; store.set("fdg-train", done); renderTraining();
+});
+renderTraining();
+</script>
+</body>
+</html>
