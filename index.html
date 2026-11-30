@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Four District Games</title>
+<title>The Games</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -57,10 +57,19 @@ section { padding-block: 3rem; border-bottom: 1px solid var(--coal-3); }
 @media (max-width: 900px) { .districts { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 460px) { .districts { grid-template-columns: 1fr; } }
 .crest { background: var(--coal-2); border: 1px solid var(--coal-3); border-top: 4px solid var(--c); padding: 1.25rem; display: flex; flex-direction: column; gap: .75rem; min-width: 0; align-items: center; text-align: center; }
-.crest svg { width: 150px; height: 150px; max-width: 100%; filter: drop-shadow(0 0 14px rgba(217,173,66,.25)); transition: transform .3s; }
-.crest:hover svg { transform: rotate(-6deg) scale(1.04); }
+.crest .emb > svg.pin { width: 150px; height: 150px; max-width: 100%; filter: drop-shadow(0 0 14px rgba(217,173,66,.25)); transition: transform .3s; }
+.crest:hover svg.pin { transform: rotate(-6deg) scale(1.04); }
 .crest .num { font-family: var(--display); font-weight: 900; font-size: 2.6rem; line-height: .9; color: var(--c); }
 .crest h3 { font-size: 1.6rem; font-weight: 800; }
+.emb { position: relative; display: flex; justify-content: center; }
+.crest.out { border-top-color: var(--hurt); background: var(--coal); }
+.crest.out .emb svg.pin { filter: grayscale(.85) brightness(.6); }
+.crest.out .num, .crest.out h3 { color: var(--ash); text-decoration: line-through; text-decoration-color: var(--hurt); text-decoration-thickness: 3px; }
+.crest.out:hover svg { transform: none; }
+.xmark { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stamp { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-14deg); font-family: var(--display); font-weight: 900; font-size: 1.5rem; letter-spacing: .06em;
+  color: var(--hurt); border: 3px solid var(--hurt); padding: .1rem .5rem; background: rgba(15,12,7,.85); text-transform: uppercase; white-space: nowrap; }
+.dead-note { font-family: var(--mono); font-size: 12px; color: var(--hurt); text-transform: uppercase; letter-spacing: .1em; }
 .crest .spec { font-size: .95rem; color: var(--ash); }
 .crest .spec b { color: var(--ink); font-weight: 600; }
 
@@ -217,6 +226,16 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       <path d="M74 74 L66 72 L72 66 Z M26 26 L34 28 L28 34 Z" fill="url(#gold)"/>
       <text x="50" y="55.5" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="15" fill="url(#gold)">4</text>
     </symbol>
+    <!-- eliminated districts' emblems -->
+    <clipPath id="netclip"><circle cx="50" cy="50" r="27"/></clipPath>
+    <symbol id="sym-sword" viewBox="0 0 100 100"><use href="#ring"/><path d="M50 14 L55 22 V60 H45 V22 Z" fill="url(#gold)"/><rect x="35" y="60" width="30" height="5" fill="url(#gold)"/><rect x="47" y="65" width="6" height="15" fill="url(#gold)"/><circle cx="50" cy="83" r="4" fill="url(#gold)"/></symbol>
+    <symbol id="sym-trident" viewBox="0 0 100 100"><use href="#ring"/><g fill="none" stroke="url(#gold)" stroke-linecap="round"><path d="M50 40 V86" stroke-width="5"/><path d="M34 22 V34 Q34 42 50 42 Q66 42 66 34 V22 M50 16 V42" stroke-width="4"/></g><path d="M34 14 L30 24 H38 Z M66 14 L62 24 H70 Z M50 9 L46 19 H54 Z" fill="url(#gold)"/></symbol>
+    <symbol id="sym-spear" viewBox="0 0 100 100"><use href="#ring"/><path d="M26 82 L64 38" stroke="url(#gold)" stroke-width="4.5" stroke-linecap="round"/><path d="M59 40 L80 16 L68 46 Z" fill="url(#gold)"/><path d="M56 44 L64 52" stroke="url(#gold)" stroke-width="3"/></symbol>
+    <symbol id="sym-mace" viewBox="0 0 100 100"><use href="#ring"/><path d="M30 82 L52 56" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="44" r="13" fill="url(#gold)"/><path d="M60 22 V28 M60 60 V66 M38 44 H44 M76 44 H82 M45 29 L49 33 M71 55 L75 59 M75 29 L71 33" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="sym-axe" viewBox="0 0 100 100"><use href="#ring"/><path d="M36 84 L60 18" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/><path d="M54 26 Q80 20 76 50 Q64 42 49 44 Z" fill="url(#gold)"/></symbol>
+    <symbol id="sym-sickle" viewBox="0 0 100 100"><use href="#ring"/><path d="M34 84 L46 66" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/><path d="M46 66 Q28 30 60 20 Q80 16 78 36 Q72 27 60 29 Q42 36 52 64 Z" fill="url(#gold)"/></symbol>
+    <symbol id="sym-sling" viewBox="0 0 100 100"><use href="#ring"/><path d="M50 84 V56 M50 56 L36 28 M50 56 L64 28" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 28 Q50 50 64 28" fill="none" stroke="url(#gold)" stroke-width="1.6"/><circle cx="50" cy="40" r="4" fill="url(#gold)"/></symbol>
+    <symbol id="sym-net" viewBox="0 0 100 100"><use href="#ring"/><g clip-path="url(#netclip)" stroke="url(#gold)" stroke-width="2"><path d="M10 30 L70 90 M10 10 L90 90 M30 10 L90 70 M10 50 L50 90 M50 10 L90 50 M90 30 L30 90 M90 10 L10 90 M70 10 L10 70 M90 50 L50 90 M50 10 L10 50"/></g><circle cx="50" cy="50" r="27" fill="none" stroke="url(#gold)" stroke-width="3"/></symbol>
     <!-- plain weapon icons (48x48) -->
     <symbol id="w-bow" viewBox="0 0 48 48"><g fill="none" stroke="url(#gold)" stroke-linecap="round"><path d="M16 5 Q40 24 16 43" stroke-width="4"/><path d="M16 5 L16 43" stroke-width="1.3"/><path d="M5 24 H40" stroke-width="2.6"/></g><path d="M45 24 L37 19 L37 29 Z" fill="url(#gold)"/></symbol>
     <symbol id="w-gun" viewBox="0 0 48 48"><path d="M5 14 H40 a3 3 0 0 1 3 3 V22 H26 L23 25 L20 38 a2 2 0 0 1 -2 1.5 H12 a1.5 1.5 0 0 1 -1.4 -2 L14 24 H8 a3 3 0 0 1 -3 -3 Z" fill="url(#gold)"/></symbol>
@@ -231,10 +250,10 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
 <header class="hero">
   <div class="wrap">
     <div class="hero-grid"><div>
-    <div class="label">The Hunger Games · 4 tributes · 4 districts</div>
-    <h1>Four District<br><span class="gold-text">Games</span></h1>
-    <p>Four friends, four districts, one arena. Every tribute starts with 3 lives. Each weapon takes away part of a life, medicine gives some back, and the last tribute standing wins.</p>
-    </div><svg class="hero-seal" role="img" aria-label="Gold seal of the Four District Games"><use href="#sym-seal"/></svg></div>
+    <div class="label">12 districts · 8 eliminated · 4 tributes left</div>
+    <h1>The<br><span class="gold-text">Games</span></h1>
+    <p>Twelve districts entered. Eight are already out. Four friends remain in one arena. Every tribute starts with 3 lives. Each weapon takes away part of a life, medicine gives some back, and the last tribute standing wins.</p>
+    </div><svg class="hero-seal" role="img" aria-label="Gold seal of The Games"><use href="#sym-seal"/></svg></div>
     <div class="rules">
       <div class="chip"><b>3</b> lives each</div>
       <div class="chip"><b>7</b> weapons</div>
@@ -247,7 +266,7 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
 <main>
   <section id="districts">
     <div class="wrap">
-      <div class="sec-head"><h2>The Districts</h2><span class="label">Tributes and specialties</span></div>
+      <div class="sec-head"><h2>The Districts</h2><span class="label">4 still in the arena · 8 eliminated</span></div>
       <div class="districts" id="districtGrid"></div>
     </div>
   </section>
@@ -340,15 +359,35 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
-// Districts
-document.getElementById("districtGrid").innerHTML = DISTRICTS.map(d => `
+// Districts: the 4 players plus the 8 eliminated districts
+const OUT = [
+  { num: 2,  spec: "Swords",     sym: "sym-sword" },
+  { num: 4,  spec: "Tridents",   sym: "sym-trident" },
+  { num: 5,  spec: "Spears",     sym: "sym-spear" },
+  { num: 6,  spec: "Maces",      sym: "sym-mace" },
+  { num: 8,  spec: "Axes",       sym: "sym-axe" },
+  { num: 9,  spec: "Sickles",    sym: "sym-sickle" },
+  { num: 10, spec: "Slingshots", sym: "sym-sling" },
+  { num: 11, spec: "Nets",       sym: "sym-net" },
+];
+const xmark = `<svg class="xmark" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 18 L82 82 M82 18 L18 82" stroke="var(--hurt)" stroke-width="6" stroke-linecap="round"/></svg>`;
+document.getElementById("districtGrid").innerHTML = [...DISTRICTS.map(d => ({ ...d, alive: true })), ...OUT]
+  .sort((a, b) => a.num - b.num).map(d => d.alive ? `
   <article class="crest" style="--c: var(${d.c})">
-    <svg aria-hidden="true"><use href="#${d.sym}"/></svg>
+    <div class="emb"><svg class="pin" aria-hidden="true"><use href="#${d.sym}"/></svg></div>
     <div class="num">${String(d.num).padStart(2, "0")}</div>
     <div class="label">District ${d.num}</div>
     <h3>${d.name}</h3>
     <div class="spec">Specialty: <b>${d.spec}</b></div>
     <div class="spec">${d.motto}</div>
+  </article>` : `
+  <article class="crest out" aria-label="District ${d.num}, eliminated">
+    <div class="emb"><svg class="pin" aria-hidden="true"><use href="#${d.sym}"/></svg>${xmark}<span class="stamp">Eliminated</span></div>
+    <div class="num">${String(d.num).padStart(2, "0")}</div>
+    <div class="label">District ${d.num}</div>
+    <h3>No tribute</h3>
+    <div class="spec">Weapon: <b>${d.spec}</b></div>
+    <div class="dead-note">Out of the games</div>
   </article>`).join("");
 
 // Armory
