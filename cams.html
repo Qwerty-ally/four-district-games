@@ -93,6 +93,39 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .soon .count-big { font-family: var(--display); font-weight: 900; font-size: clamp(6rem, 30vw, 18rem); line-height: .9; }
 .soon p { margin: 0; color: var(--ash); }
 .soon .seal { width: 110px; height: 110px; }
+.modal { position: fixed; inset: 0; z-index: 30; background: rgba(5,4,2,.78); display: flex; align-items: center; justify-content: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet { background: var(--coal-2); border: 1px solid var(--gold); padding: 1.25rem; width: min(560px, 100%); max-height: 100%; overflow-y: auto; display: flex; flex-direction: column; gap: .9rem; }
+.sheet h2 { font-size: 2.2rem; font-weight: 900; }
+.gift-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .5rem; }
+.gift { background: var(--coal); border: 2px solid var(--coal-3); padding: .7rem; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: .1rem; }
+.gift b { font-family: var(--display); font-size: 1.25rem; text-transform: uppercase; }
+.gift span { font-size: 12px; color: var(--ash); }
+.gift[aria-pressed="true"] { border-color: var(--gold); background: linear-gradient(180deg, rgba(217,173,66,.16), var(--coal)); }
+.gift.med b { color: var(--ok); }
+.sheet select { background: var(--coal); border: 1px solid var(--coal-3); padding: .6rem; }
+.sheet .row { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+.gift-code { font-family: var(--mono); font-size: clamp(3rem, 14vw, 5rem); letter-spacing: .25em; text-align: center; color: var(--gold); border: 2px dashed var(--gold); padding: .5rem; }
+.gifts { background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1rem; }
+.gifts h3 { font-size: 1.6rem; font-weight: 900; margin-bottom: .5rem; }
+.gifts ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+.gifts li { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; border: 1px solid var(--coal-3); padding: .5rem .7rem; }
+.gifts li code { font-family: var(--mono); font-size: 1.1rem; letter-spacing: .15em; color: var(--gold); }
+.gifts li.done { opacity: .5; }
+.gifts li.done code { text-decoration: line-through; }
+.gifts li .meta { color: var(--ash); font-size: 13px; flex: 1; min-width: 0; }
+.gift-pop { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; text-align: center; padding: 1rem;
+  background: radial-gradient(circle, rgba(42,31,12,.96), rgba(15,12,7,.97)); animation: popin .4s ease-out; }
+.gift-pop h2 { font-size: clamp(2.5rem, 11vw, 5rem); font-weight: 900; }
+.gift-pop .what { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 9vw, 3.6rem); text-transform: uppercase; }
+.shop-panel { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); margin-left: auto;
+  width: min(380px, calc(100% - 24px)); max-height: 60%; overflow-y: auto; z-index: 11; background: rgba(26,21,12,.94); border: 1px solid var(--gold); padding: .8rem; display: flex; flex-direction: column; gap: .5rem; }
+.shop-panel .hint { margin: 0; font-size: 13px; color: var(--ash); }
+.shop-item { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; align-items: center; border: 1px solid var(--coal-3); padding: .45rem .55rem; }
+.shop-item code { font-family: var(--mono); font-size: 1.2rem; letter-spacing: .15em; color: var(--gold); }
+.shop-item b { display: block; font-family: var(--display); font-size: 1.1rem; text-transform: uppercase; }
+.shop-item span { font-size: 12px; color: var(--ash); }
+@keyframes popin { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 .go-btn { font-family: var(--display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; padding: .5rem 1.6rem; }
 .areas { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
 .area { background: var(--coal-2); border: 2px solid var(--coal-3); padding: .8rem .6rem; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.25rem; text-transform: uppercase; text-align: left; }
@@ -193,6 +226,14 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
       <button class="btn small" type="button" id="startNow">Start now</button>
     </div>
   </div>
+  <div class="gifts">
+    <h3>Sponsor <span class="gold">gifts</span></h3>
+    <p class="label" style="margin:0 0 .6rem">Tap Sponsor on any camera to send a gift. The tribute takes the code to the Sponsor Shop, and the shop only hands it over if the code matches. Codes marked given at the shop get checked off here automatically.</p>
+    <ul id="giftLog"></ul>
+  </div>
+  <div class="modal" id="sponsor" hidden>
+    <div class="sheet" id="sheet"></div>
+  </div>
 </section>
 
 <!-- CAMERA SETUP -->
@@ -211,6 +252,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 <!-- CAMERA LIVE -->
 <div class="live-view" id="live" hidden>
   <video id="preview" autoplay playsinline muted></video>
+  <div class="gift-pop" id="giftPop" hidden></div>
+  <div class="shop-panel" id="shopPanel" hidden></div>
   <div class="live-strip">
     <span class="dot"></span><span class="who" id="liveName">Camera</span>
     <span class="pill wait" id="livePill">Connecting…</span>
@@ -229,7 +272,8 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
-const AREAS = ["2nd Floor Hallway", "Red Stairs", "1st Floor Hallway", "Basement Stairs", "Basement Hallway", "Playroom", "Craft Room", "Living Room", "Family Room"];
+const AREAS = ["2nd Floor Hallway", "Red Stairs", "1st Floor Hallway", "Basement Stairs", "Basement Hallway", "Playroom", "Craft Room", "Living Room", "Family Room", "Sponsor Shop"];
+const SHOP = "sponsor shop";
 const CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newRoom = () => Array.from({ length: 4 }, () => CH[Math.floor(Math.random() * CH.length)]).join("");
 const peerIdFor = room => "thegames-arena-" + room.toLowerCase();
@@ -274,11 +318,14 @@ function startWatch(room) {
     else if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") { $("wStatus").textContent = "No connection. Retrying…"; setTimeout(() => startWatch(room), 4000); }
   });
   wPeer.on("connection", conn => {
-    conns.add(conn);
+    conns.add(conn); connByPeer.set(conn.peer, conn);
     conn.on("open", () => { try { conn.send({ type: "state", started }); } catch {} });
     conn.on("data", d => { if (d && d.type === "go") goShow(); else if (d && d.type === "soon") setSoon(); });
-    conn.on("close", () => conns.delete(conn));
-    conn.on("error", () => conns.delete(conn));
+    conn.on("open", () => { if (isShopConn(conn)) syncShop(); });
+    conn.on("data", d => { if (d && d.type === "redeem") redeem(d.code); });
+    const drop = () => { conns.delete(conn); if (connByPeer.get(conn.peer) === conn) connByPeer.delete(conn.peer); };
+    conn.on("close", drop);
+    conn.on("error", drop);
   });
   wPeer.on("call", call => {
     call.answer();
@@ -297,7 +344,7 @@ function makeTile(name, fixed) {
   el.innerHTML = `<video autoplay playsinline muted></video>
     <div class="empty"><span class="label">Waiting for camera</span></div>
     <div class="tag"><span class="dot"></span><span class="nm"></span><span class="ago"></span></div>
-    <div class="tools"><button class="btn small" type="button" data-act="sound">Sound off</button><button class="btn small" type="button" data-act="snap">Snapshot</button><button class="btn small" type="button" data-act="rec">Record</button><button class="btn small" type="button" data-act="spot">Big</button></div>
+    <div class="tools"><button class="btn small" type="button" data-act="sound">Sound off</button><button class="btn small" type="button" data-act="gift">Sponsor</button><button class="btn small" type="button" data-act="snap">Snapshot</button><button class="btn small" type="button" data-act="rec">Record</button><button class="btn small" type="button" data-act="spot">Big</button></div>
     <span class="badge m">MOTION</span><span class="badge r">● REC</span>`;
   el.querySelector(".nm").textContent = name;
   $("wall").appendChild(el);
@@ -306,6 +353,7 @@ function makeTile(name, fixed) {
   el.querySelector("[data-act=sound]").onclick = e => { t.video.muted = !t.video.muted; e.target.textContent = t.video.muted ? "Sound off" : "Sound on"; e.target.classList.toggle("on", !t.video.muted); };
   el.querySelector("[data-act=spot]").onclick = () => { setMode(null); spotlight(bigT === t ? null : t); };
   el.querySelector("[data-act=snap]").onclick = () => snap(t);
+  el.querySelector("[data-act=gift]").onclick = () => openSponsor(t);
   el.querySelector("[data-act=rec]").onclick = e => toggleRec(t, e.target);
   return t;
 }
@@ -454,7 +502,81 @@ addEventListener("keydown", e => {
 });
 
 /* ---- Starting soon / GO ---- */
-let started = false, counting = false; const conns = new Set();
+let started = false, counting = false; const conns = new Set(), connByPeer = new Map();
+
+/* ---- Sponsor gifts ---- */
+const GIFTS = [
+  { id: "med", name: "Medicine", note: "Heals 1 life", cls: "med" },
+  { id: "bow", name: "Bow and Arrow", note: "1 life per hit" },
+  { id: "gun", name: "Gun", note: "1 life per hit" },
+  { id: "whip", name: "Whip", note: "2/3 life per hit" },
+  { id: "band", name: "Rubber Band", note: "2/3 life per hit" },
+  { id: "knife", name: "Knife", note: "2/3 life per hit" },
+  { id: "long", name: "Long Stick", note: "1/3 life per hit" },
+  { id: "short", name: "Short Stick", note: "1/3 life per hit" },
+];
+const TRIBUTE_NAMES = ["Finn", "Emily", "Leila", "Arvin", "Jesse"];
+let giftLog = [];
+try { giftLog = JSON.parse(store.get("arena-gifts") || "[]"); } catch { giftLog = []; }
+const saveGifts = () => store.set("arena-gifts", JSON.stringify(giftLog.slice(0, 100)));
+function renderGifts() {
+  $("giftLog").innerHTML = giftLog.length ? giftLog.map((g, i) => `
+    <li class="${g.done ? "done" : ""}"><code>${g.code}</code><b>${g.gift}</b>
+      <span class="meta">for ${g.to} · ${g.area} · ${g.time}</span>
+      <button class="btn small ${g.done ? "on" : ""}" type="button" data-gi="${i}">${g.done ? "Handed over ✓" : "Mark handed over"}</button></li>`).join("")
+    : `<li><span class="meta">No gifts yet.</span></li>`;
+}
+$("giftLog").addEventListener("click", e => {
+  const b = e.target.closest("[data-gi]"); if (!b) return;
+  const g = giftLog[+b.dataset.gi]; g.done = !g.done; saveGifts(); renderGifts(); syncShop();
+});
+const isShopConn = c => ((c.metadata && c.metadata.name) || "").toLowerCase() === SHOP;
+function syncShop() {
+  const pending = giftLog.filter(g => !g.done);
+  conns.forEach(c => { try { if (c.open && isShopConn(c)) c.send({ type: "shoplist", gifts: pending }); } catch {} });
+}
+function redeem(code) {
+  const g = giftLog.find(x => x.code === code); if (!g) return;
+  g.done = true; saveGifts(); renderGifts(); syncShop();
+}
+function giftCode() { let c; do { c = newRoom(); } while (giftLog.some(g => g.code === c)); return c; }
+function openSponsor(t) {
+  let pick = null;
+  const sheet = $("sheet");
+  sheet.innerHTML = `
+    <div class="label">Sponsor · ${t.name} camera</div>
+    <h2>Send a <span class="gold">gift</span></h2>
+    <div class="gift-grid">${GIFTS.map(g => `<button class="gift ${g.cls || ""}" type="button" data-g="${g.id}" aria-pressed="false"><b>${g.name}</b><span>${g.note}</span></button>`).join("")}</div>
+    <label class="field" for="giftTo"><span class="label">For which tribute?</span>
+      <select id="giftTo"><option value="Whoever is in the ${t.name}">Whoever is in the ${t.name}</option>${TRIBUTE_NAMES.map(n => `<option>${n}</option>`).join("")}</select></label>
+    <div class="row"><button class="btn" type="button" id="giftCancel">Cancel</button><button class="btn primary" type="button" id="giftSend" disabled>Send gift</button></div>`;
+  $("sponsor").hidden = false;
+  sheet.querySelectorAll("[data-g]").forEach(b => b.onclick = () => {
+    pick = GIFTS.find(g => g.id === b.dataset.g);
+    sheet.querySelectorAll("[data-g]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("giftSend").disabled = false;
+  });
+  $("giftCancel").onclick = closeSponsor;
+  $("giftSend").onclick = () => {
+    const to = $("giftTo").value, code = giftCode();
+    const entry = { code, gift: pick.name, to, area: t.name, time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), done: false };
+    giftLog.unshift(entry); saveGifts(); renderGifts(); syncShop();
+    const conn = t.peer && connByPeer.get(t.peer);
+    let sent = false;
+    try { if (conn && conn.open) { conn.send({ type: "gift", ...entry }); sent = true; } } catch {}
+    sheet.innerHTML = `
+      <div class="label">Sponsor gift sent</div>
+      <h2 class="gold">${pick.name}</h2>
+      <p style="margin:0">for <b>${to}</b> · ${t.name}</p>
+      <div class="gift-code">${code}</div>
+      <p class="label" style="margin:0">${sent ? "It's showing on the camera in that room now." : "Couldn't reach that camera. Read the code out loud instead."} The tribute takes this code to the Sponsor Shop to get the gift.</p>
+      <div class="row"><button class="btn primary" type="button" id="giftDone">Done</button></div>`;
+    $("giftDone").onclick = closeSponsor;
+  };
+}
+function closeSponsor() { $("sponsor").hidden = true; $("sheet").innerHTML = ""; }
+$("sponsor").addEventListener("click", e => { if (e.target.id === "sponsor") closeSponsor(); });
+renderGifts();
 function broadcast() { conns.forEach(c => { try { c.open && c.send({ type: "state", started }); } catch {} }); }
 function setSoon() {
   started = false; counting = false;
@@ -502,11 +624,50 @@ function updateGo() {
 }
 function openData() {
   if (!cPeer || cPeer.disconnected || (dConn && dConn.open)) return;
-  const c = cPeer.connect(peerIdFor(camRoom), { reliable: true });
+  const c = cPeer.connect(peerIdFor(camRoom), { reliable: true, metadata: { name: camName } });
   dConn = c;
-  c.on("data", d => { if (d && d.type === "state") { gameStarted = !!d.started; updateGo(); } });
+  c.on("data", d => {
+    if (d && d.type === "state") { gameStarted = !!d.started; updateGo(); }
+    if (d && d.type === "gift" && camName.toLowerCase() !== SHOP) showGift(d);
+    if (d && d.type === "shoplist") renderShop(d.gifts || []);
+  });
   c.on("close", () => { if (dConn === c) dConn = null; });
   c.on("error", () => { if (dConn === c) dConn = null; });
+}
+const escH = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let shopCount = 0;
+function renderShop(gifts) {
+  const p = $("shopPanel");
+  p.hidden = camName.toLowerCase() !== SHOP;
+  if (p.hidden) return;
+  if (gifts.length > shopCount) { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .2; o.connect(g); g.connect(a.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + .3); o.stop(a.currentTime + .3); } catch {} }
+  shopCount = gifts.length;
+  p.innerHTML = `<div class="label">Sponsor Shop · gifts to hand out</div>
+    <p class="hint">A tribute must tell you the code. Only hand over the gift if it matches, then tap Given.</p>
+    ${gifts.length ? gifts.map(g => `<div class="shop-item"><code>${escH(g.code)}</code><div><b>${escH(g.gift)}</b><span>for ${escH(g.to)}</span></div><button class="btn small primary" type="button" data-code="${escH(g.code)}">Given</button></div>`).join("")
+      : `<p class="hint">No gifts waiting right now.</p>`}`;
+}
+$("shopPanel").addEventListener("click", e => {
+  const b = e.target.closest("[data-code]"); if (!b) return;
+  if (!dConn || !dConn.open) { pill("Not connected to the watch screen yet", "bad"); return; }
+  try { dConn.send({ type: "redeem", code: b.dataset.code }); b.disabled = true; b.textContent = "Given ✓"; } catch {}
+});
+function showGift(g) {
+  const p = $("giftPop");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  p.innerHTML = `<div class="label">A sponsor sent a gift</div>
+    <h2 class="gold">Sponsor gift!</h2>
+    <div class="what">${esc(g.gift)}</div>
+    <p style="margin:0">for <b>${esc(g.to)}</b></p>
+    <div class="gift-code">${esc(g.code)}</div>
+    <p class="label" style="margin:0">Remember this code. Go to the Sponsor Shop and tell them the code to get your gift.</p>
+    <button class="btn primary" type="button" id="giftOk">Got it</button>`;
+  p.hidden = false;
+  $("giftOk").onclick = () => { p.hidden = true; };
+  try {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    [660, 880, 1100].forEach((f, i) => { const o = a.createOscillator(), gn = a.createGain(); o.frequency.value = f; gn.gain.value = .2; o.connect(gn); gn.connect(a.destination); o.start(a.currentTime + i * .15); gn.gain.exponentialRampToValueAtTime(.001, a.currentTime + i * .15 + .3); o.stop(a.currentTime + i * .15 + .3); });
+  } catch {}
 }
 $("goBtn").onclick = () => {
   if (!dConn || !dConn.open) { openData(); pill("Not connected to the watch screen yet", "bad"); return; }
@@ -531,7 +692,7 @@ async function goLive() {
   catch (e) { $("camErr").textContent = "Camera blocked. Allow camera access for this site in your browser settings, then try again."; return; }
   store.set("arena-cam-name", camName); store.set("arena-room", camRoom);
   live = true; show("live");
-  gameStarted = false; updateGo();
+  gameStarted = false; updateGo(); shopCount = 0; renderShop([]);
   $("liveName").textContent = camName; $("preview").srcObject = cStream; $("preview").play().catch(() => {});
   keepAwake();
   pill("Connecting…", "wait");
