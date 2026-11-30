@@ -185,7 +185,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
 };
-const AREAS = ["2nd Floor Hallway", "Red Stairs", "1st Floor Hallway", "Basement Stairs", "Basement Hallway", "Playroom", "Living Room", "Family Room"];
+const AREAS = ["2nd Floor Hallway", "Red Stairs", "1st Floor Hallway", "Basement Stairs", "Basement Hallway", "Playroom", "Craft Room", "Living Room", "Family Room"];
 const CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newRoom = () => Array.from({ length: 4 }, () => CH[Math.floor(Math.random() * CH.length)]).join("");
 const peerIdFor = room => "thegames-arena-" + room.toLowerCase();
