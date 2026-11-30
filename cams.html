@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Arena Cams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a control room. Home picks a role; Watch is a live video wall; Camera is a full-bleed preview with a status strip. */
+:root {
+  --coal: #0f0c07;
+  --coal-2: #1a150c;
+  --coal-3: #2f2614;
+  --ink: #f6ecd2;
+  --ash: #ab9b78;
+  --gold: #d9ad42;
+  --live: #e0473a;
+  --ok: #8fcf86;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--coal); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(16px, env(safe-area-inset-left, 0px)); }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1; text-transform: uppercase; text-wrap: balance; }
+.label { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--ash); }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gold { background: linear-gradient(180deg, #fbe39a, #d9ad42 55%, #9a6d1e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.btn { border: 1px solid var(--coal-3); background: var(--coal-2); padding: .65rem 1rem; cursor: pointer; font-weight: 600; }
+.btn:hover { filter: brightness(1.15); }
+.btn.primary { background: linear-gradient(180deg, #f4d06e, #c9962f); color: var(--coal); border: 0; }
+.btn.small { padding: .35rem .6rem; font-size: 13px; }
+.btn.on { border-color: var(--gold); color: var(--gold); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--live); display: inline-block; animation: blink 1.2s infinite; }
+@keyframes blink { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* Home */
+.home { max-width: 760px; margin: 0 auto; padding-block: 3rem; display: flex; flex-direction: column; gap: 1.5rem; }
+.home h1 { font-size: clamp(3rem, 12vw, 6rem); font-weight: 900; }
+.home p { margin: 0; color: var(--ash); max-width: 60ch; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 560px) { .roles { grid-template-columns: 1fr; } }
+.role { text-align: left; background: var(--coal-2); border: 2px solid var(--coal-3); padding: 1.25rem; cursor: pointer; display: flex; flex-direction: column; gap: .5rem; }
+.role:hover { border-color: var(--gold); }
+.role h2 { font-size: 2rem; font-weight: 900; }
+.role span { color: var(--ash); font-size: .95rem; }
+.role svg { width: 44px; height: 44px; color: var(--gold); }
+
+/* Watch */
+.watch { display: flex; flex-direction: column; gap: .75rem; padding-block: .75rem; min-height: 100%; }
+.wbar { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; }
+.wbar h1 { font-size: 1.8rem; font-weight: 900; }
+.code { font-family: var(--mono); font-size: 1.4rem; letter-spacing: .25em; color: var(--gold); border: 1px solid var(--gold); padding: .1rem .5rem; }
+.spacer { flex: 1; }
+.status { font-family: var(--mono); font-size: 12px; color: var(--ash); }
+.wall { flex: 1; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-content: start; }
+.wall.spot { grid-template-columns: 1fr; }
+.tile { position: relative; background: #000; border: 1px solid var(--coal-3); aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; }
+.tile video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.tile .tag { position: absolute; left: .5rem; top: .5rem; display: flex; align-items: center; gap: .4rem; background: rgba(15,12,7,.75); padding: .2rem .55rem; font-family: var(--display); font-weight: 700; font-size: 1.1rem; text-transform: uppercase; letter-spacing: .03em; }
+.tile .tools { position: absolute; right: .5rem; top: .5rem; display: flex; gap: .35rem; }
+.tile .tools .btn { background: rgba(15,12,7,.75); }
+.tile.lost video { opacity: .3; }
+.tile.lost .tag::after { content: "signal lost"; font-family: var(--mono); font-size: 11px; color: var(--live); margin-left: .3rem; }
+.wall.spot .tile:not(.big) { display: none; }
+.wall.spot .tile.big { aspect-ratio: auto; height: calc(100vh - 140px); height: calc(100dvh - 140px); }
+.join { display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; align-items: center; background: var(--coal-2); border: 1px dashed var(--gold); padding: 1.25rem; max-width: 760px; }
+@media (max-width: 560px) { .join { grid-template-columns: 1fr; } }
+#qr { background: #fff; padding: 10px; width: 180px; height: 180px; }
+#qr img, #qr canvas { width: 160px !important; height: 160px !important; }
+.join ol { margin: .5rem 0 0; padding-left: 1.2rem; }
+.join .link { font-family: var(--mono); font-size: 12px; word-break: break-all; color: var(--ash); }
+.join .big-code { font-family: var(--mono); font-size: 2.4rem; letter-spacing: .3em; color: var(--gold); }
+
+/* Camera */
+.cam { display: flex; flex-direction: column; gap: 1rem; padding-block: 1.5rem; max-width: 640px; margin: 0 auto; }
+.cam h1 { font-size: 2.6rem; font-weight: 900; }
+.field { display: flex; flex-direction: column; gap: .3rem; }
+.field input { background: var(--coal-2); border: 1px solid var(--coal-3); padding: .7rem; font-size: 1.1rem; }
+#roomIn { font-family: var(--mono); letter-spacing: .3em; text-transform: uppercase; font-size: 1.5rem; }
+.check { display: flex; gap: .5rem; align-items: center; }
+.live-view { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; z-index: 10; }
+.live-view video { flex: 1; min-height: 0; width: 100%; object-fit: cover; }
+.live-strip { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; background: var(--coal-2); padding: .7rem max(16px, env(safe-area-inset-right, 0px)) calc(.7rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.live-strip .who { font-family: var(--display); font-weight: 900; font-size: 1.3rem; text-transform: uppercase; }
+.pill { font-family: var(--mono); font-size: 12px; padding: .2rem .55rem; border: 1px solid currentColor; }
+.pill.ok { color: var(--ok); } .pill.wait { color: var(--gold); } .pill.bad { color: var(--live); }
+.err { color: var(--live); }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="home" id="home">
+  <div class="label">The Games · Gamemaker</div>
+  <h1>Arena <span class="gold">Cams</span></h1>
+  <p>Turn phones and iPads into cameras around the arena and watch them all on one screen. Open this page on every device. Pick <b>Watch screen</b> on the one you'll watch from, and <b>Camera</b> on the rest.</p>
+  <div class="roles">
+    <button class="role" type="button" id="goWatch">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="8" width="18" height="13"/><rect x="26" y="8" width="18" height="13"/><rect x="4" y="25" width="18" height="13"/><rect x="26" y="25" width="18" height="13"/></svg>
+      <h2>Watch screen</h2><span>See every camera at once. Use this on the device you're holding.</span>
+    </button>
+    <button class="role" type="button" id="goCam">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="12" width="28" height="24" rx="3"/><path d="M32 20 L44 13 V35 L32 28 Z"/></svg>
+      <h2>Camera</h2><span>Use this on each iPhone, iPad or laptop you set up around the arena.</span>
+    </button>
+  </div>
+  <p class="label">All devices work best on the same Wi-Fi. Video goes straight between devices and isn't recorded.</p>
+</section>
+
+<!-- WATCH -->
+<section class="watch" id="watch" hidden>
+  <div class="wbar">
+    <h1>Arena <span class="gold">Cams</span></h1>
+    <span class="code" id="codeTag">----</span>
+    <span class="status" id="wStatus">Starting…</span>
+    <span class="spacer"></span>
+    <span class="label" id="camCount">0 cameras</span>
+    <button class="btn small" type="button" id="showJoin">Add a camera</button>
+    <button class="btn small" type="button" id="fullBtn">Full screen</button>
+    <button class="btn small" type="button" id="newCode">New code</button>
+  </div>
+  <div class="join" id="join">
+    <div id="qr" aria-label="QR code to join as a camera"></div>
+    <div>
+      <div class="label">Room code</div>
+      <div class="big-code" id="bigCode">----</div>
+      <ol>
+        <li>On each iPhone, iPad or Chrome, scan the QR code or open this page and tap <b>Camera</b>.</li>
+        <li>Type the room code, give the camera a name (like "Tree" or "Front door") and tap <b>Go live</b>.</li>
+        <li>Allow the camera. It shows up here in a few seconds.</li>
+      </ol>
+      <div class="link" id="joinLink"></div>
+    </div>
+  </div>
+  <div class="wall" id="wall"></div>
+</section>
+
+<!-- CAMERA SETUP -->
+<section class="cam" id="cam" hidden>
+  <div class="label">The Games · Camera</div>
+  <h1>Set up this <span class="gold">camera</span></h1>
+  <label class="field" for="roomIn"><span class="label">Room code (on the watch screen)</span><input id="roomIn" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></label>
+  <label class="field" for="nameIn"><span class="label">Camera name</span><input id="nameIn" maxlength="20" placeholder="Tree"></label>
+  <label class="check" for="soundIn"><input type="checkbox" id="soundIn"> Send sound too</label>
+  <button class="btn primary" type="button" id="goLive" style="font-size:1.2rem;padding:.9rem">Go live</button>
+  <p class="err" id="camErr"></p>
+  <button class="btn" type="button" id="camBack">Back</button>
+</section>
+
+<!-- CAMERA LIVE -->
+<div class="live-view" id="live" hidden>
+  <video id="preview" autoplay playsinline muted></video>
+  <div class="live-strip">
+    <span class="dot"></span><span class="who" id="liveName">Camera</span>
+    <span class="pill wait" id="livePill">Connecting…</span>
+    <span class="spacer" style="flex:1"></span>
+    <button class="btn small" type="button" id="flipBtn">Flip camera</button>
+    <button class="btn small" type="button" id="stopBtn">Stop</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+};
+const CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const newRoom = () => Array.from({ length: 4 }, () => CH[Math.floor(Math.random() * CH.length)]).join("");
+const peerIdFor = room => "thegames-arena-" + room.toLowerCase();
+const show = id => ["home", "watch", "cam", "live"].forEach(s => $(s).hidden = s !== id);
+const guessName = () => /iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? "iPad" : /iPhone/.test(navigator.userAgent) ? "iPhone" : "Chrome";
+
+function watchIce(call, { onLive, onLost, onDead }) {
+  const hook = () => {
+    const pc = call.peerConnection; if (!pc) return setTimeout(hook, 200);
+    pc.addEventListener("iceconnectionstatechange", () => {
+      const s = pc.iceConnectionState;
+      if (s === "connected" || s === "completed") onLive && onLive();
+      else if (s === "disconnected") onLost && onLost();
+      else if (s === "failed" || s === "closed") onDead && onDead();
+    });
+  };
+  hook();
+}
+
+/* ---------------- WATCH ---------------- */
+let wPeer = null; const tiles = new Map();
+function startWatch(room) {
+  if (wPeer) { wPeer.destroy(); wPeer = null; }
+  tiles.forEach(t => t.el.remove()); tiles.clear(); updateCount();
+  room = room || store.get("arena-room") || newRoom();
+  store.set("arena-room", room);
+  show("watch");
+  $("codeTag").textContent = room; $("bigCode").textContent = room;
+  const link = `${location.origin}${location.pathname}?role=cam&room=${room}`;
+  $("joinLink").textContent = link;
+  $("qr").innerHTML = "";
+  try { new QRCode($("qr"), { text: link, width: 160, height: 160, colorDark: "#0f0c07", colorLight: "#ffffff" }); } catch { $("qr").hidden = true; }
+  $("wStatus").textContent = "Connecting…";
+  wPeer = new Peer(peerIdFor(room), { debug: 0 });
+  wPeer.on("open", () => $("wStatus").textContent = "Ready · waiting for cameras");
+  wPeer.on("disconnected", () => { $("wStatus").textContent = "Reconnecting…"; setTimeout(() => wPeer && !wPeer.destroyed && wPeer.reconnect(), 2000); });
+  wPeer.on("error", e => {
+    if (e.type === "unavailable-id") $("wStatus").textContent = "This code is already open on another watch screen. Tap New code.";
+    else if (e.type === "network" || e.type === "server-error" || e.type === "socket-error") { $("wStatus").textContent = "No connection. Retrying…"; setTimeout(() => startWatch(room), 4000); }
+  });
+  wPeer.on("call", call => {
+    call.answer();
+    const name = (call.metadata && call.metadata.name) || "Camera";
+    call.on("stream", stream => addTile(call.peer, name, stream));
+    call.on("close", () => removeTile(call.peer));
+    watchIce(call, {
+      onLive: () => tiles.get(call.peer)?.el.classList.remove("lost"),
+      onLost: () => tiles.get(call.peer)?.el.classList.add("lost"),
+      onDead: () => removeTile(call.peer),
+    });
+  });
+}
+function addTile(id, name, stream) {
+  let t = tiles.get(id);
+  if (!t) {
+    const el = document.createElement("div"); el.className = "tile";
+    el.innerHTML = `<video autoplay playsinline muted></video>
+      <div class="tag"><span class="dot"></span><span class="nm"></span></div>
+      <div class="tools"><button class="btn small" type="button" data-act="sound">Sound off</button><button class="btn small" type="button" data-act="spot">Big</button></div>`;
+    $("wall").appendChild(el);
+    t = { el, video: el.querySelector("video") }; tiles.set(id, t);
+    el.querySelector("[data-act=sound]").onclick = e => { t.video.muted = !t.video.muted; e.target.textContent = t.video.muted ? "Sound off" : "Sound on"; e.target.classList.toggle("on", !t.video.muted); };
+    el.querySelector("[data-act=spot]").onclick = e => {
+      const big = !el.classList.contains("big");
+      tiles.forEach(x => { x.el.classList.remove("big"); x.el.querySelector("[data-act=spot]").textContent = "Big"; });
+      el.classList.toggle("big", big); $("wall").classList.toggle("spot", big);
+      e.target.textContent = big ? "Show all" : "Big";
+    };
+  }
+  t.el.classList.remove("lost");
+  t.el.querySelector(".nm").textContent = name;
+  t.video.srcObject = stream; t.video.play().catch(() => {});
+  updateCount();
+}
+function removeTile(id) {
+  const t = tiles.get(id); if (!t) return;
+  if (t.el.classList.contains("big")) $("wall").classList.remove("spot");
+  t.el.remove(); tiles.delete(id); updateCount();
+}
+function updateCount() {
+  const n = tiles.size;
+  $("camCount").textContent = `${n} camera${n === 1 ? "" : "s"}`;
+  $("join").hidden = n > 0 && !joinPinned;
+}
+let joinPinned = false;
+$("showJoin").onclick = () => { joinPinned = !joinPinned; $("join").hidden = !joinPinned && tiles.size > 0; $("showJoin").classList.toggle("on", joinPinned); };
+$("newCode").onclick = () => startWatch(newRoom());
+$("fullBtn").onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d))?.catch?.(() => {}); };
+
+/* ---------------- CAMERA ---------------- */
+let cPeer = null, cCall = null, cStream = null, facing = "environment", retryT = null, live = false, wake = null, camName = "", camRoom = "";
+function pill(text, cls) { $("livePill").textContent = text; $("livePill").className = "pill " + cls; }
+async function getStream() {
+  return navigator.mediaDevices.getUserMedia({
+    video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+    audio: $("soundIn").checked,
+  });
+}
+async function goLive() {
+  $("camErr").textContent = "";
+  camRoom = $("roomIn").value.trim().toUpperCase();
+  camName = $("nameIn").value.trim() || guessName();
+  if (camRoom.length !== 4) { $("camErr").textContent = "Type the 4-letter room code from the watch screen."; return; }
+  if (!navigator.mediaDevices?.getUserMedia) { $("camErr").textContent = "This browser can't use the camera. Open the page in Safari or Chrome over https."; return; }
+  try { cStream = await getStream(); }
+  catch (e) { $("camErr").textContent = "Camera blocked. Allow camera access for this site in your browser settings, then try again."; return; }
+  store.set("arena-cam-name", camName); store.set("arena-room", camRoom);
+  live = true; show("live");
+  $("liveName").textContent = camName; $("preview").srcObject = cStream; $("preview").play().catch(() => {});
+  keepAwake();
+  pill("Connecting…", "wait");
+  cPeer = new Peer({ debug: 0 });
+  cPeer.on("open", connect);
+  cPeer.on("disconnected", () => { if (live) setTimeout(() => cPeer && !cPeer.destroyed && cPeer.reconnect(), 2000); });
+  cPeer.on("error", e => {
+    if (!live) return;
+    if (e.type === "peer-unavailable") { pill("Waiting for watch screen…", "wait"); retry(); }
+    else { pill("No connection. Retrying…", "bad"); retry(); }
+  });
+}
+function connect() {
+  if (!live || !cPeer || cPeer.disconnected) return;
+  clearTimeout(retryT);
+  if (cCall) { try { cCall.close(); } catch {} }
+  const call = cPeer.call(peerIdFor(camRoom), cStream, { metadata: { name: camName } });
+  cCall = call;
+  if (!call) return retry();
+  let lostT = null;
+  watchIce(call, {
+    onLive: () => { clearTimeout(lostT); pill("Live on the watch screen", "ok"); },
+    onLost: () => { pill("Signal weak…", "wait"); lostT = setTimeout(() => cCall === call && retry(), 6000); },
+    onDead: () => { if (cCall === call) retry(); },
+  });
+  call.on("close", () => { if (cCall === call) retry(); });
+}
+function retry() { if (!live) return; clearTimeout(retryT); retryT = setTimeout(connect, 3000); }
+async function flip() {
+  facing = facing === "environment" ? "user" : "environment";
+  try {
+    const fresh = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } } });
+    const track = fresh.getVideoTracks()[0];
+    const old = cStream.getVideoTracks()[0];
+    cStream.removeTrack(old); old.stop(); cStream.addTrack(track);
+    $("preview").srcObject = cStream;
+    const sender = cCall?.peerConnection?.getSenders().find(s => s.track && s.track.kind === "video" || s.track === null);
+    if (sender) await sender.replaceTrack(track);
+  } catch { pill("Couldn't switch camera", "bad"); }
+}
+async function keepAwake() {
+  try { wake = await navigator.wakeLock?.request("screen"); } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && live) keepAwake(); });
+function stopCam() {
+  live = false; clearTimeout(retryT);
+  try { cCall && cCall.close(); } catch {}
+  try { cPeer && cPeer.destroy(); } catch {}
+  cStream && cStream.getTracks().forEach(t => t.stop());
+  cPeer = cCall = cStream = null;
+  try { wake && wake.release(); } catch {}
+  show("cam");
+}
+
+/* ---------------- ROUTING ---------------- */
+$("goWatch").onclick = () => startWatch();
+$("goCam").onclick = () => openCamSetup();
+$("camBack").onclick = () => show("home");
+$("goLive").onclick = goLive;
+$("flipBtn").onclick = flip;
+$("stopBtn").onclick = stopCam;
+function openCamSetup(room) {
+  show("cam");
+  $("roomIn").value = room || "";
+  $("nameIn").value = store.get("arena-cam-name") || guessName();
+}
+const q = new URLSearchParams(location.search);
+if (q.get("role") === "cam") openCamSetup((q.get("room") || "").toUpperCase());
+else if (q.get("role") === "watch") startWatch();
+else show("home");
+</script>
+</body>
+</html>
