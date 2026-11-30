@@ -10,18 +10,19 @@
 <style>
 /* Layout: a field manual. Ember-lit header, district crests in a 4-up grid, armory table, live life tracker, training drills. */
 :root {
-  --coal: #15110e;
-  --coal-2: #211b17;
-  --coal-3: #2e2620;
-  --ink: #f0e7da;
-  --ash: #a3968a;
-  --ember: #e86a2c;
-  --d12: #e86a2c;
-  --d3: #5fb0e8;
-  --d1: #e2b34a;
-  --d7: #7fc46a;
-  --hurt: #e0473a;
-  --heal: #6fd39a;
+  --coal: #0f0c07;
+  --coal-2: #1a150c;
+  --coal-3: #2f2614;
+  --ink: #f6ecd2;
+  --ash: #ab9b78;
+  --ember: #d9ad42;
+  --d12: #f3c552;
+  --d3: #e9d79a;
+  --d1: #c99636;
+  --d7: #b9803f;
+  --life: #e3b444;
+  --hurt: #c4432f;
+  --heal: #8fcf86;
   --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
   --body: "IBM Plex Sans", system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
@@ -37,9 +38,12 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 
 /* Hero */
 .hero { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); padding-bottom: 2.5rem;
-  background: radial-gradient(120% 90% at 50% 110%, rgba(232,106,44,.35), transparent 60%), var(--coal); border-bottom: 1px solid var(--coal-3); }
+  background: radial-gradient(120% 90% at 50% 110%, rgba(217,173,66,.28), transparent 60%), var(--coal); border-bottom: 1px solid var(--coal-3); }
+.hero-grid { display: flex; align-items: center; gap: 2rem; flex-wrap: wrap-reverse; justify-content: space-between; }
+.hero-grid > div { min-width: 0; flex: 1 1 380px; }
+.hero-seal { width: clamp(120px, 22vw, 200px); height: clamp(120px, 22vw, 200px); filter: drop-shadow(0 0 24px rgba(217,173,66,.35)); }
 .hero h1 { font-size: clamp(3.2rem, 11vw, 7.5rem); font-weight: 900; text-transform: uppercase; }
-.hero h1 span { color: var(--ember); }
+.hero h1 span { background: linear-gradient(180deg, #fbe39a, #d9ad42 55%, #9a6d1e); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero p { max-width: 60ch; color: var(--ash); margin: 1rem 0 0; font-size: 1.05rem; }
 .rules { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
 .chip { font-family: var(--mono); font-size: 13px; border: 1px solid var(--coal-3); background: var(--coal-2); padding: .35rem .7rem; border-radius: 999px; }
@@ -54,12 +58,14 @@ section { padding-block: 3rem; border-bottom: 1px solid var(--coal-3); }
 @media (max-width: 900px) { .districts { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 460px) { .districts { grid-template-columns: 1fr; } }
 .crest { background: var(--coal-2); border: 1px solid var(--coal-3); border-top: 4px solid var(--c); padding: 1.25rem; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
-.crest svg { width: 72px; height: 72px; color: var(--c); }
-.crest .num { font-family: var(--display); font-weight: 900; font-size: 3.4rem; line-height: .9; color: var(--c); }
+.crest { align-items: center; text-align: center; }
+.crest svg { width: 150px; height: 150px; max-width: 100%; filter: drop-shadow(0 0 14px rgba(217,173,66,.25)); transition: transform .3s; }
+.crest:hover svg { transform: rotate(-6deg) scale(1.04); }
+.crest .num { font-family: var(--display); font-weight: 900; font-size: 2.6rem; line-height: .9; color: var(--c); }
 .crest h3 { font-size: 1.6rem; font-weight: 800; }
 .crest .spec { font-size: .95rem; color: var(--ash); }
 .crest .spec b { color: var(--ink); font-weight: 600; }
-.top { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+.top { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
 
 /* Armory */
 .table-scroll { overflow-x: auto; border: 1px solid var(--coal-3); }
@@ -88,7 +94,7 @@ td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .player h3 small { font-family: var(--mono); font-size: 12px; color: var(--c); font-weight: 500; margin-left: .4rem; letter-spacing: .08em; }
 .lives { display: flex; gap: .5rem; }
 .life { display: flex; gap: 2px; }
-.life i { width: 18px; height: 26px; background: var(--hurt); display: block; transition: background .25s; }
+.life i { width: 18px; height: 26px; background: var(--life); display: block; transition: background .25s; }
 .life i.gone { background: var(--coal-3); }
 .count { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 14px; }
 .status { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; padding: .2rem .5rem; }
@@ -97,7 +103,7 @@ td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .controls { display: flex; gap: .5rem; flex-wrap: wrap; }
 select { background: var(--coal); color: var(--ink); border: 1px solid var(--coal-3); padding: .5rem; flex: 1 1 150px; min-width: 0; }
 .btn { border: 0; padding: .55rem .9rem; cursor: pointer; font-weight: 600; }
-.btn.hit { background: var(--hurt); color: #fff; }
+.btn.hit { background: var(--hurt); color: var(--ink); }
 .btn.heal { background: var(--heal); color: #0c1f14; }
 .btn.ghost { background: transparent; color: var(--ash); border: 1px solid var(--coal-3); }
 .btn:hover { filter: brightness(1.1); }
@@ -127,18 +133,78 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="sym-bow" viewBox="0 0 64 64"><path d="M20 6 C48 16 48 48 20 58" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><line x1="20" y1="6" x2="20" y2="58" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="32" x2="58" y2="32" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M58 32 L50 27 L50 37 Z" fill="currentColor"/><path d="M8 32 L3 27 M8 32 L3 37" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
-    <symbol id="sym-gun" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="32" r="4" fill="currentColor"/><path d="M32 4 V18 M32 46 V60 M4 32 H18 M46 32 H60" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
-    <symbol id="sym-whip" viewBox="0 0 64 64"><path d="M8 56 L18 46" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M18 46 C30 34 50 44 52 30 C54 18 38 12 30 20 C24 26 32 34 38 28" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></symbol>
-    <symbol id="sym-proj" viewBox="0 0 64 64"><path d="M6 54 Q26 4 50 22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/><path d="M52 16 L55 23 L62 24 L57 29 L58 36 L52 32 L46 36 L47 29 L42 24 L49 23 Z" fill="currentColor"/><circle cx="8" cy="54" r="5" fill="currentColor"/></symbol>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0b8"/><stop offset=".35" stop-color="#e8bd4f"/><stop offset=".7" stop-color="#b8862a"/><stop offset="1" stop-color="#7a5414"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".4" cy=".35" r=".75">
+      <stop offset="0" stop-color="#2a2110"/><stop offset="1" stop-color="#0d0a05"/>
+    </radialGradient>
+    <!-- shared gold pin ring -->
+    <symbol id="ring" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="47" fill="url(#face)" stroke="url(#gold)" stroke-width="5"/>
+      <circle cx="50" cy="50" r="40.5" fill="none" stroke="url(#gold)" stroke-width="1.4"/>
+      <g fill="url(#gold)"><circle cx="50" cy="6.5" r="1.6"/><circle cx="93.5" cy="50" r="1.6"/><circle cx="50" cy="93.5" r="1.6"/><circle cx="6.5" cy="50" r="1.6"/></g>
+    </symbol>
+    <!-- D12: drawn bow with nocked arrow and a small flame -->
+    <symbol id="sym-bow" viewBox="0 0 100 100">
+      <use href="#ring"/>
+      <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M36 20 C64 28 64 72 36 80" stroke-width="5"/>
+        <path d="M36 20 L46 50 L36 80" stroke-width="1.4"/>
+        <path d="M24 50 H78" stroke-width="3"/>
+        <path d="M24 50 L18 45 M24 50 L18 55 M29 50 L23 45 M29 50 L23 55" stroke-width="1.8"/>
+      </g>
+      <path d="M84 50 L74 44 L76 50 L74 56 Z" fill="url(#gold)"/>
+      <path d="M50 18 C46 24 54 26 50 32 C58 28 56 22 50 18 Z" fill="url(#gold)" opacity=".85"/>
+    </symbol>
+    <!-- D3: blaster pistol over crosshairs -->
+    <symbol id="sym-gun" viewBox="0 0 100 100">
+      <use href="#ring"/>
+      <g fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".7"><circle cx="50" cy="50" r="30"/><path d="M50 14 V24 M50 76 V86 M14 50 H24 M76 50 H86"/></g>
+      <path d="M24 38 H74 a4 4 0 0 1 4 4 V48 H54 L50 52 H46 L42 70 a3 3 0 0 1 -3 2.4 H31 a2 2 0 0 1 -2 -2.5 L34 50 H28 a4 4 0 0 1 -4 -4 Z" fill="url(#gold)"/>
+      <path d="M46 52 C46 58 52 58 54 52" fill="none" stroke="url(#gold)" stroke-width="2"/>
+      <rect x="66" y="33" width="5" height="5" fill="url(#gold)"/>
+    </symbol>
+    <!-- D1: whip handle with lash curling around the ring -->
+    <symbol id="sym-whip" viewBox="0 0 100 100">
+      <use href="#ring"/>
+      <g stroke="url(#gold)" stroke-linecap="round" fill="none">
+        <path d="M26 76 L40 62" stroke-width="8"/>
+        <path d="M28 74 L38 64" stroke="#0d0a05" stroke-width="1.2" stroke-dasharray="2 2.5"/>
+        <path d="M40 62 C52 50 74 64 76 44 C78 26 58 18 44 26 C32 33 38 50 52 46 C60 44 60 34 54 33" stroke-width="3.2"/>
+      </g>
+      <path d="M54 33 L49 29 M54 33 L50 37" stroke="url(#gold)" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <!-- D7: star in flight along an arc with a stretched rubber band -->
+    <symbol id="sym-proj" viewBox="0 0 100 100">
+      <use href="#ring"/>
+      <path d="M22 74 Q40 22 64 36" fill="none" stroke="url(#gold)" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/>
+      <path d="M68 24 L71.5 32.5 L80 33.5 L74 39.5 L75.5 48 L68 44 L60.5 48 L62 39.5 L56 33.5 L64.5 32.5 Z" fill="url(#gold)"/>
+      <path d="M16 70 L30 82 M30 66 L30 82" stroke="url(#gold)" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M16 70 L22 74 L30 66" fill="none" stroke="url(#gold)" stroke-width="1.6"/>
+      <circle cx="22" cy="74" r="3" fill="url(#gold)"/>
+    </symbol>
+    <!-- Games seal: four crossed weapons -->
+    <symbol id="sym-seal" viewBox="0 0 100 100">
+      <use href="#ring"/>
+      <g stroke="url(#gold)" stroke-linecap="round" fill="none">
+        <path d="M26 26 L74 74 M74 26 L26 74" stroke-width="3"/>
+        <path d="M50 20 V80" stroke-width="2"/>
+        <circle cx="50" cy="50" r="13" stroke-width="2.4" fill="#0d0a05"/>
+      </g>
+      <path d="M74 74 L66 72 L72 66 Z M26 26 L34 28 L28 34 Z" fill="url(#gold)"/>
+      <text x="50" y="55.5" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="15" fill="url(#gold)">4</text>
+    </symbol>
   </defs>
 </svg>
 
 <header class="hero">
   <div class="wrap">
+    <div class="hero-grid"><div>
     <div class="label">The Hunger Games · 4 tributes · 4 districts</div>
     <h1>Four District<br><span>Games</span></h1>
     <p>Four friends, four districts, one arena. Every tribute starts with 3 lives. Each weapon takes away part of a life, medicine gives some back, and the last tribute standing wins.</p>
+    </div><svg class="hero-seal" role="img" aria-label="Gold seal of the Four District Games"><use href="#sym-seal"/></svg></div>
     <div class="rules">
       <div class="chip"><b>3</b> lives each</div>
       <div class="chip"><b>7</b> weapons</div>
