@@ -270,7 +270,7 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
     </div><svg class="hero-seal" role="img" aria-label="Gold seal of The Games"><use href="#sym-seal"/></svg></div>
     <div class="rules">
       <div class="chip"><b>3</b> lives each</div>
-      <div class="chip"><b>8</b> weapons</div>
+      <div class="chip"><b>7</b> weapons</div>
       <div class="chip">Medicine <b>+1</b> life</div>
       <div class="chip">Use <b>anything</b> as a weapon</div>
     </div>
@@ -353,17 +353,16 @@ const DISTRICTS = [
   { num: 3,  name: "Emily", spec: "Guns", sym: "sym-gun", c: "--d3", motto: "Locked on target.", weapon: "gun" },
   { num: 1,  name: "Leila", spec: "Whips", sym: "sym-whip", c: "--d1", motto: "Crack first, ask later.", weapon: "whip" },
   { num: 7,  name: "Arvin", spec: "Projectiles", sym: "sym-proj", c: "--d7", motto: "Anything can be thrown.", weapon: "band" },
-  { num: 10, name: "Jesse", spec: "Thunderclubs", sym: "sym-club", c: "--d10", motto: "You hear it before you feel it.", weapon: "club" },
+  { num: 10, name: "Jesse", spec: "Thunderclubs (long and short sticks)", sym: "sym-club", c: "--d10", motto: "You hear it before you feel it.", weapon: ["long", "short"] },
 ];
 const WEAPONS = [
   { id: "bow",   name: "Bow and Arrow", dmg: 3, label: "1",   d: 12,  sub: "A ruler or a bent hanger" },
   { id: "gun",   name: "Gun",           dmg: 3, label: "1",   d: 3,   sub: "A spray bottle or a TV remote" },
   { id: "whip",  name: "Whip",          dmg: 2, label: "2/3", d: 1,   sub: "A jump rope, scarf or belt" },
   { id: "band",  name: "Rubber Band",   dmg: 2, label: "2/3", d: 7,   sub: "A hair tie or a balled-up sock" },
-  { id: "club",  name: "Thunderclubs",  dmg: 2, label: "2/3", d: 10,  sub: "Wooden bangers, a rolling pin or wooden spoons" },
   { id: "knife", name: "Knife",         dmg: 2, label: "2/3", d: null, sub: "A spoon or folded cardboard" },
-  { id: "long",  name: "Long Stick",    dmg: 1, label: "1/3", d: null, sub: "A broom or a pool noodle" },
-  { id: "short", name: "Short Stick",   dmg: 1, label: "1/3", d: null, sub: "A pencil or a wooden spoon" },
+  { id: "long",  name: "Long Stick",    dmg: 1, label: "1/3", d: 10, sub: "A broom or a pool noodle" },
+  { id: "short", name: "Short Stick",   dmg: 1, label: "1/3", d: 10, sub: "A wooden banger, pencil or wooden spoon" },
 ];
 const MAX = 9;
 const byNum = n => DISTRICTS.find(d => d.num === n);
@@ -487,7 +486,7 @@ const DRILLS = {
     { title: "Weak hand", pose: "throw", target: "target", dist: "4 STEPS", reps: "3 hits", how: "Throw with the hand you don't normally use. In the arena you might not get to pick." },
   ],
   10: [
-    { title: "Thunder guard", pose: "block", target: "none", reps: "Hold 10 seconds × 3", how: "Hold a Thunderclub in each hand, crossed in front of your chest. This is your shield. Practice snapping into it fast." },
+    { title: "Thunder guard", pose: "block", target: "none", reps: "Hold 10 seconds × 3", how: "Your Thunderclubs are the long and short sticks. Hold one in each hand, crossed in front of your chest. This is your shield. Practice snapping into it fast." },
     { title: "Drum roll", pose: "smash", target: "target", reps: "20 hits in 10 seconds", how: "Hit a pillow or cushion as fast as you can, switching hands every hit. Loud is good. Scare them first." },
     { title: "Crash and dodge", pose: "smash", target: "cone", dist: "2 STEPS", reps: "5 rounds", how: "Step in, bang the cone or bottle once, then jump back 2 steps before anyone can hit you back." },
     { title: "Double thunder", pose: "smash", target: "pair", reps: "5 combos", how: "Hit the high target with one club and the low target with the other, one right after the other." },
@@ -555,8 +554,10 @@ document.getElementById("tab-drills").onclick = () => showTab("drills");
 document.getElementById("tab-rush").onclick = () => showTab("rush");
 function renderRushNote() {
   const d = byNum(picked);
-  document.getElementById("rushNote").textContent = `Training as ${d.name}, District ${d.num}. Your ${wById(d.weapon).name.toLowerCase()} gets called more often.`;
+  const names = myWeapons().map(id => wById(id).name.toLowerCase()).join(" and ");
+  document.getElementById("rushNote").textContent = `Training as ${d.name}, District ${d.num}. Your ${names} get${myWeapons().length > 1 ? "" : "s"} called more often.`;
 }
+function myWeapons() { return [].concat(byNum(picked).weapon); }
 renderPicker(); renderDrill(); renderRushNote();
 
 /* ---------- Weapon Rush ---------- */
@@ -574,7 +575,7 @@ function beep(freq = 660, dur = .15, vol = .25) {
 }
 const later = (fn, ms) => { const t = setTimeout(fn, ms); R.timers.push(t); return t; };
 function buildCalls(n) {
-  const mine = byNum(picked).weapon, pool = [...WEAPONS.map(w => w.id), mine, mine];
+  const mine = myWeapons(), pool = [...WEAPONS.map(w => w.id), ...mine, ...mine];
   const out = [];
   while (out.length < n) { const id = pool[Math.floor(Math.random() * pool.length)]; if (id !== out[out.length - 1]) out.push(id); }
   return out;
@@ -619,7 +620,7 @@ function nextCall() {
   if (R.i >= R.calls.length) return finishRush();
   if (!reduce) R.speed = 1 + R.i * .12;
   const w = wById(R.calls[R.i]);
-  const mine = w.id === byNum(picked).weapon;
+  const mine = myWeapons().includes(w.id);
   stage.innerHTML = `
     <div class="grab-label">Grab the</div>
     <svg class="grab-icon pop" aria-hidden="true"><use href="#w-${w.id}"/></svg>
