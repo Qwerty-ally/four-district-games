@@ -272,7 +272,7 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       <div class="chip"><b>3</b> lives each</div>
       <div class="chip"><b>7</b> weapons</div>
       <div class="chip">Medicine <b>+1</b> life</div>
-      <div class="chip">Use <b>anything</b> as a weapon</div>
+      <div class="chip">Last one standing <b>wins</b></div>
     </div>
   </div>
 </header>
@@ -290,13 +290,9 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       <div class="sec-head"><h2>The Armory</h2><span class="label">Weapons available in the arena</span></div>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Weapon</th><th>Damage</th><th>Life taken</th><th>Hits to knock out</th><th>Or use</th><th>Specialist</th></tr></thead>
+          <thead><tr><th>Weapon</th><th>Damage</th><th>Life taken</th><th>Hits to knock out</th><th>Specialist</th></tr></thead>
           <tbody id="armoryBody"></tbody>
         </table>
-      </div>
-      <div class="anything">
-        <strong class="gold-text">You can use anything</strong>
-        <p>No bow? No blaster? Grab whatever is around: a pillow, a sock, a spoon, a broom, a pool noodle. Before the games, decide what each thing stands for, and it counts as that weapon.</p>
       </div>
       <div class="med">
         <strong>Medicine</strong>
@@ -319,12 +315,11 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
         <div class="rush-setup">
           <h3>Weapon Rush</h3>
           <ol>
-            <li>Put a pile of weapons in the middle of the room. You can use anything (see the list below).</li>
+            <li>Put a pile of weapons in the middle of the room.</li>
             <li>Stand back about 10 steps from the pile with your phone or laptop where you can see it.</li>
             <li>The screen counts down <b>3, 2, 1</b>, then says <b>RUN</b>. Run to the pile.</li>
             <li>3 seconds later, weapons start flying. Grab the one the screen calls out, in real life, then tap <b>Got it</b>.</li>
           </ol>
-          <div class="subs" id="subs"></div>
           <div class="opts">
             <label for="speed"><span class="label">Speed</span>
               <select id="speed"><option value="4000">Easy (4 sec)</option><option value="2500" selected>Normal (2.5 sec)</option><option value="1500">Crazy (1.5 sec)</option></select></label>
@@ -407,10 +402,7 @@ document.getElementById("districtGrid").innerHTML = [...DISTRICTS.map(d => ({ ..
 // Armory
 const pips = dmg => { let h = ""; for (let i = 0; i < 3; i++) h += `<span class="pip ${i < dmg ? "on" : ""}"></span>`; return `<span class="pips" aria-label="${dmg} of 3 thirds">${h}</span>`; };
 document.getElementById("armoryBody").innerHTML = WEAPONS.map(w => `
-  <tr><td class="w"><span class="wname">${icon(w.id)}${w.name}</span></td><td>${pips(w.dmg)}</td><td class="n">${w.label} life</td><td class="n">${Math.ceil(MAX / w.dmg)} hits</td>
-  <td class="sub">${w.sub}</td>
-  <td>${w.d ? `<span class="tag" style="--c:${col(w.d)}">District ${w.d}</span>` : `<span class="label">Anyone</span>`}</td></tr>`).join("");
-document.getElementById("subs").innerHTML = WEAPONS.map(w => `<div>${icon(w.id)}<span><b>${w.name}</b>${w.sub}</span></div>`).join("");
+  <tr><td class="w"><span class="wname">${icon(w.id)}${w.name}</span></td><td>${pips(w.dmg)}</td><td class="n">${w.label} life</td><td class="n">${Math.ceil(MAX / w.dmg)} hits</td>  <td>${w.d ? `<span class="tag" style="--c:${col(w.d)}">District ${w.d}</span>` : `<span class="label">Anyone</span>`}</td></tr>`).join("");
 
 /* ---------- Drill pictures: a stick-figure tribute + gear + target ---------- */
 const L = (a, w = 3.2) => `<path d="M${a[0]} ${a[1]} L${a[2]} ${a[3]}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`;
@@ -625,7 +617,7 @@ function nextCall() {
     <div class="grab-label">Grab the</div>
     <svg class="grab-icon pop" aria-hidden="true"><use href="#w-${w.id}"/></svg>
     <div class="grab-name gold-text pop">${w.name}</div>
-    <div class="grab-sub">${mine ? "Your specialty! " : ""}Or whatever you picked for it: ${w.sub.toLowerCase()}</div>
+    ${mine ? `<div class="grab-sub">Your specialty!</div>` : ""}
     <div class="timebar"><div id="tb"></div></div>
     <div class="score">${R.i + 1} of ${R.calls.length} · grabbed ${R.score}</div>`;
   const tb = document.getElementById("tb");
