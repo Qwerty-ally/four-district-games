@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
-/* Layout: a field manual. Ember-lit header, district crests in a 4-up grid, armory table, live life tracker, training drills. */
+/* Layout: a gold-and-black field manual. Seal hero, gold pin crests, armory table, then a training center: pick a district, follow picture drills, or run the Weapon Rush. */
 :root {
   --coal: #0f0c07;
   --coal-2: #1a150c;
@@ -20,7 +20,6 @@
   --d3: #e9d79a;
   --d1: #c99636;
   --d7: #b9803f;
-  --life: #e3b444;
   --hurt: #c4432f;
   --heal: #8fcf86;
   --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
@@ -33,8 +32,9 @@ body { background: var(--coal); color: var(--ink); font-family: var(--body); fon
 .wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1; letter-spacing: .01em; }
 .label { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--ash); }
-button, select { font: inherit; }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+button, select { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.gold-text { background: linear-gradient(180deg, #fbe39a, #d9ad42 55%, #9a6d1e); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* Hero */
 .hero { margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); padding-bottom: 2.5rem;
@@ -43,7 +43,6 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .hero-grid > div { min-width: 0; flex: 1 1 380px; }
 .hero-seal { width: clamp(120px, 22vw, 200px); height: clamp(120px, 22vw, 200px); filter: drop-shadow(0 0 24px rgba(217,173,66,.35)); }
 .hero h1 { font-size: clamp(3.2rem, 11vw, 7.5rem); font-weight: 900; text-transform: uppercase; }
-.hero h1 span { background: linear-gradient(180deg, #fbe39a, #d9ad42 55%, #9a6d1e); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero p { max-width: 60ch; color: var(--ash); margin: 1rem 0 0; font-size: 1.05rem; }
 .rules { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.5rem; }
 .chip { font-family: var(--mono); font-size: 13px; border: 1px solid var(--coal-3); background: var(--coal-2); padding: .35rem .7rem; border-radius: 999px; }
@@ -57,76 +56,105 @@ section { padding-block: 3rem; border-bottom: 1px solid var(--coal-3); }
 .districts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 @media (max-width: 900px) { .districts { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 460px) { .districts { grid-template-columns: 1fr; } }
-.crest { background: var(--coal-2); border: 1px solid var(--coal-3); border-top: 4px solid var(--c); padding: 1.25rem; display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
-.crest { align-items: center; text-align: center; }
+.crest { background: var(--coal-2); border: 1px solid var(--coal-3); border-top: 4px solid var(--c); padding: 1.25rem; display: flex; flex-direction: column; gap: .75rem; min-width: 0; align-items: center; text-align: center; }
 .crest svg { width: 150px; height: 150px; max-width: 100%; filter: drop-shadow(0 0 14px rgba(217,173,66,.25)); transition: transform .3s; }
 .crest:hover svg { transform: rotate(-6deg) scale(1.04); }
 .crest .num { font-family: var(--display); font-weight: 900; font-size: 2.6rem; line-height: .9; color: var(--c); }
 .crest h3 { font-size: 1.6rem; font-weight: 800; }
 .crest .spec { font-size: .95rem; color: var(--ash); }
 .crest .spec b { color: var(--ink); font-weight: 600; }
-.top { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
 
 /* Armory */
 .table-scroll { overflow-x: auto; border: 1px solid var(--coal-3); }
-table { width: 100%; border-collapse: collapse; min-width: 560px; }
-th, td { text-align: left; padding: .8rem 1rem; border-bottom: 1px solid var(--coal-3); vertical-align: middle; }
+table { width: 100%; border-collapse: collapse; min-width: 620px; }
+th, td { text-align: left; padding: .75rem 1rem; border-bottom: 1px solid var(--coal-3); vertical-align: middle; }
 th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--ash); font-weight: 500; background: var(--coal-2); }
 tr:last-child td { border-bottom: 0; }
 td.w { font-weight: 600; }
+td.w .wname { display: flex; align-items: center; gap: .7rem; }
+td.w svg { width: 30px; height: 30px; flex: none; }
 td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+td.sub { color: var(--ash); font-size: .9rem; }
 .pips { display: inline-flex; gap: 3px; }
 .pip { width: 10px; height: 14px; background: var(--coal-3); }
-.pip.on { background: var(--hurt); }
-.pips .gap { width: 6px; }
+.pip.on { background: var(--ember); }
 .tag { font-family: var(--mono); font-size: 11px; padding: .15rem .45rem; border: 1px solid var(--c); color: var(--c); white-space: nowrap; }
 .med { margin-top: 1rem; display: flex; gap: 1rem; align-items: center; background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1rem; flex-wrap: wrap; }
 .med strong { color: var(--heal); font-family: var(--display); font-size: 1.5rem; font-weight: 800; }
+.anything { margin-top: 1rem; border: 2px dashed var(--ember); padding: 1rem 1.2rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.anything strong { font-family: var(--display); font-size: 1.7rem; font-weight: 900; text-transform: uppercase; }
+.anything p { margin: 0; flex: 1 1 280px; min-width: 0; }
 .note { color: var(--ash); font-size: .9rem; margin-top: 1rem; max-width: 70ch; }
 
-/* Tracker */
-.players { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-@media (max-width: 720px) { .players { grid-template-columns: 1fr; } }
-.player { background: var(--coal-2); border: 1px solid var(--coal-3); border-left: 4px solid var(--c); padding: 1rem; display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
-.player.out { opacity: .55; }
-.player .row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
-.player h3 { font-size: 1.5rem; font-weight: 800; }
-.player h3 small { font-family: var(--mono); font-size: 12px; color: var(--c); font-weight: 500; margin-left: .4rem; letter-spacing: .08em; }
-.lives { display: flex; gap: .5rem; }
-.life { display: flex; gap: 2px; }
-.life i { width: 18px; height: 26px; background: var(--life); display: block; transition: background .25s; }
-.life i.gone { background: var(--coal-3); }
-.count { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 14px; }
-.status { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; padding: .2rem .5rem; }
-.status.alive { color: var(--heal); border: 1px solid var(--heal); }
-.status.dead { color: var(--hurt); border: 1px solid var(--hurt); }
-.controls { display: flex; gap: .5rem; flex-wrap: wrap; }
-select { background: var(--coal); color: var(--ink); border: 1px solid var(--coal-3); padding: .5rem; flex: 1 1 150px; min-width: 0; }
-.btn { border: 0; padding: .55rem .9rem; cursor: pointer; font-weight: 600; }
-.btn.hit { background: var(--hurt); color: var(--ink); }
-.btn.heal { background: var(--heal); color: #0c1f14; }
-.btn.ghost { background: transparent; color: var(--ash); border: 1px solid var(--coal-3); }
+/* Training */
+.picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
+@media (max-width: 640px) { .picker { grid-template-columns: repeat(2, 1fr); } }
+.pick { background: var(--coal-2); border: 2px solid var(--coal-3); padding: .8rem .5rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .35rem; transition: border-color .2s, transform .2s; }
+.pick svg { width: 72px; height: 72px; }
+.pick b { font-family: var(--display); font-size: 1.25rem; font-weight: 800; }
+.pick span { font-family: var(--mono); font-size: 11px; color: var(--ash); letter-spacing: .08em; text-transform: uppercase; }
+.pick:hover { transform: translateY(-2px); }
+.pick[aria-pressed="true"] { border-color: var(--ember); background: linear-gradient(180deg, rgba(217,173,66,.16), var(--coal-2)); }
+.tabs { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.tab { background: transparent; border: 1px solid var(--coal-3); padding: .55rem 1rem; cursor: pointer; font-weight: 600; }
+.tab[aria-selected="true"] { background: var(--ember); color: var(--coal); border-color: var(--ember); }
+
+.drill { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1.25rem; }
+@media (max-width: 760px) { .drill { grid-template-columns: 1fr; } }
+.scene { background: radial-gradient(circle at 50% 40%, #241c0e, var(--coal)); border: 1px solid var(--coal-3); aspect-ratio: 16 / 11; max-width: 100%; display: flex; }
+.scene svg { width: 100%; height: 100%; color: var(--ink); }
+.drill-body { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.drill-body h3 { font-size: 2rem; font-weight: 800; }
+.drill-body p { margin: 0; max-width: 55ch; }
+.reps { font-family: var(--mono); font-size: 14px; color: var(--ember); border: 1px solid var(--coal-3); padding: .5rem .7rem; align-self: flex-start; }
+.dots { display: flex; gap: .4rem; }
+.dots i { width: 28px; height: 6px; background: var(--coal-3); display: block; }
+.dots i.on { background: var(--ember); }
+.dots i.done { background: var(--d1); }
+.nav { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: auto; }
+.btn { border: 0; padding: .65rem 1.1rem; cursor: pointer; font-weight: 600; }
+.btn.gold { background: linear-gradient(180deg, #f4d06e, #c9962f); color: var(--coal); }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--coal-3); }
 .btn:hover { filter: brightness(1.1); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
-.log { margin-top: 1rem; background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1rem; font-family: var(--mono); font-size: 13px; max-height: 220px; overflow-y: auto; }
-.log ol { margin: 0; padding-left: 1.4rem; color: var(--ash); }
-.log li span { color: var(--ink); }
-.tracker-foot { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
 
-/* Training */
-.stations { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-.station { background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1.1rem; min-width: 0; display: flex; flex-direction: column; gap: .6rem; }
-.station h3 { font-size: 1.4rem; font-weight: 800; display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
-.station h3 .tag { font-size: 10px; }
-.station ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45rem; }
-.station label { display: flex; gap: .55rem; align-items: flex-start; cursor: pointer; font-size: .95rem; }
-.station input { margin-top: .3rem; accent-color: var(--ember); width: 16px; height: 16px; flex: none; }
-.station input:checked + span { color: var(--ash); text-decoration: line-through; }
-.progress { height: 4px; background: var(--coal-3); }
-.progress div { height: 100%; background: var(--ember); width: 0; transition: width .3s; }
+.rush-setup { background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1.25rem; display: flex; flex-direction: column; gap: 1.2rem; }
+.rush-setup h3 { font-size: 2rem; font-weight: 800; }
+.rush-setup ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: .3rem; max-width: 65ch; }
+.opts { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; }
+.opts label { display: flex; flex-direction: column; gap: .3rem; }
+.opts select { background: var(--coal); border: 1px solid var(--coal-3); padding: .55rem; min-width: 150px; }
+.go { font-family: var(--display); font-size: 1.8rem; font-weight: 900; text-transform: uppercase; padding: .6rem 2rem; letter-spacing: .04em; }
+.subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .5rem; }
+.subs div { display: flex; gap: .6rem; align-items: center; font-size: .9rem; border: 1px solid var(--coal-3); padding: .5rem .6rem; min-width: 0; }
+.subs svg { width: 28px; height: 28px; flex: none; }
+.subs b { display: block; font-size: .85rem; }
+.subs span { color: var(--ash); }
+
+/* Rush overlay */
+.rush { position: fixed; inset: 0; z-index: 50; background: radial-gradient(circle at 50% 50%, #2a1f0c, var(--coal) 70%); overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); display: flex; flex-direction: column; }
+.flyers { position: absolute; inset: 0; pointer-events: none; }
+.flyers svg { position: absolute; left: 0; top: 0; width: 64px; height: 64px; opacity: .55; will-change: transform; }
+.stage { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .6rem; padding: 1rem; }
+.big { font-family: var(--display); font-weight: 900; text-transform: uppercase; line-height: .9; font-size: clamp(5rem, 28vw, 16rem); }
+.big.run { color: var(--hurt); animation: pulse .5s infinite alternate; }
+.grab-label { font-family: var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--ash); }
+.grab-name { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(3rem, 13vw, 8rem); line-height: .9; }
+.grab-icon { width: clamp(110px, 24vw, 200px); height: clamp(110px, 24vw, 200px); }
+.grab-sub { color: var(--ash); max-width: 40ch; }
+.timebar { width: min(520px, 90%); height: 10px; background: var(--coal-3); }
+.timebar div { height: 100%; background: var(--ember); width: 100%; }
+.pop { animation: pop .25s ease-out; }
+.rush-bar { position: relative; display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; padding: 1rem max(16px, env(safe-area-inset-left, 0px)) 1.25rem; }
+.rush-bar .btn { font-size: 1.1rem; padding: .8rem 1.4rem; }
+.score { font-family: var(--mono); color: var(--ember); }
+.got-flash { color: var(--heal); }
+@keyframes pulse { to { transform: scale(1.08); } }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
@@ -139,13 +167,11 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
     <radialGradient id="face" cx=".4" cy=".35" r=".75">
       <stop offset="0" stop-color="#2a2110"/><stop offset="1" stop-color="#0d0a05"/>
     </radialGradient>
-    <!-- shared gold pin ring -->
     <symbol id="ring" viewBox="0 0 100 100">
       <circle cx="50" cy="50" r="47" fill="url(#face)" stroke="url(#gold)" stroke-width="5"/>
       <circle cx="50" cy="50" r="40.5" fill="none" stroke="url(#gold)" stroke-width="1.4"/>
       <g fill="url(#gold)"><circle cx="50" cy="6.5" r="1.6"/><circle cx="93.5" cy="50" r="1.6"/><circle cx="50" cy="93.5" r="1.6"/><circle cx="6.5" cy="50" r="1.6"/></g>
     </symbol>
-    <!-- D12: drawn bow with nocked arrow and a small flame -->
     <symbol id="sym-bow" viewBox="0 0 100 100">
       <use href="#ring"/>
       <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
@@ -157,7 +183,6 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       <path d="M84 50 L74 44 L76 50 L74 56 Z" fill="url(#gold)"/>
       <path d="M50 18 C46 24 54 26 50 32 C58 28 56 22 50 18 Z" fill="url(#gold)" opacity=".85"/>
     </symbol>
-    <!-- D3: blaster pistol over crosshairs -->
     <symbol id="sym-gun" viewBox="0 0 100 100">
       <use href="#ring"/>
       <g fill="none" stroke="url(#gold)" stroke-width="1.4" opacity=".7"><circle cx="50" cy="50" r="30"/><path d="M50 14 V24 M50 76 V86 M14 50 H24 M76 50 H86"/></g>
@@ -165,7 +190,6 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       <path d="M46 52 C46 58 52 58 54 52" fill="none" stroke="url(#gold)" stroke-width="2"/>
       <rect x="66" y="33" width="5" height="5" fill="url(#gold)"/>
     </symbol>
-    <!-- D1: whip handle with lash curling around the ring -->
     <symbol id="sym-whip" viewBox="0 0 100 100">
       <use href="#ring"/>
       <g stroke="url(#gold)" stroke-linecap="round" fill="none">
@@ -175,7 +199,6 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       </g>
       <path d="M54 33 L49 29 M54 33 L50 37" stroke="url(#gold)" stroke-width="2" stroke-linecap="round" fill="none"/>
     </symbol>
-    <!-- D7: star in flight along an arc with a stretched rubber band -->
     <symbol id="sym-proj" viewBox="0 0 100 100">
       <use href="#ring"/>
       <path d="M22 74 Q40 22 64 36" fill="none" stroke="url(#gold)" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/>
@@ -184,7 +207,6 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       <path d="M16 70 L22 74 L30 66" fill="none" stroke="url(#gold)" stroke-width="1.6"/>
       <circle cx="22" cy="74" r="3" fill="url(#gold)"/>
     </symbol>
-    <!-- Games seal: four crossed weapons -->
     <symbol id="sym-seal" viewBox="0 0 100 100">
       <use href="#ring"/>
       <g stroke="url(#gold)" stroke-linecap="round" fill="none">
@@ -195,6 +217,14 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       <path d="M74 74 L66 72 L72 66 Z M26 26 L34 28 L28 34 Z" fill="url(#gold)"/>
       <text x="50" y="55.5" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="15" fill="url(#gold)">4</text>
     </symbol>
+    <!-- plain weapon icons (48x48) -->
+    <symbol id="w-bow" viewBox="0 0 48 48"><g fill="none" stroke="url(#gold)" stroke-linecap="round"><path d="M16 5 Q40 24 16 43" stroke-width="4"/><path d="M16 5 L16 43" stroke-width="1.3"/><path d="M5 24 H40" stroke-width="2.6"/></g><path d="M45 24 L37 19 L37 29 Z" fill="url(#gold)"/></symbol>
+    <symbol id="w-gun" viewBox="0 0 48 48"><path d="M5 14 H40 a3 3 0 0 1 3 3 V22 H26 L23 25 L20 38 a2 2 0 0 1 -2 1.5 H12 a1.5 1.5 0 0 1 -1.4 -2 L14 24 H8 a3 3 0 0 1 -3 -3 Z" fill="url(#gold)"/></symbol>
+    <symbol id="w-whip" viewBox="0 0 48 48"><g fill="none" stroke="url(#gold)" stroke-linecap="round"><path d="M6 42 L16 32" stroke-width="6"/><path d="M16 32 C26 22 40 32 42 18 C43 8 30 4 24 10 C18 16 26 24 32 18" stroke-width="2.6"/></g></symbol>
+    <symbol id="w-band" viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="19" ry="8" fill="none" stroke="url(#gold)" stroke-width="4" transform="rotate(-25 24 24)"/></symbol>
+    <symbol id="w-knife" viewBox="0 0 48 48"><path d="M20 28 L40 6 L42 8 L40 16 L24 32 Z" fill="url(#gold)"/><path d="M18 26 L26 34 M21 31 L8 44" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="w-long" viewBox="0 0 48 48"><path d="M5 43 L43 5" stroke="url(#gold)" stroke-width="4.5" stroke-linecap="round"/><path d="M14 34 L11 30 M30 18 L33 14" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="w-short" viewBox="0 0 48 48"><path d="M15 35 L33 13" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
 
@@ -202,14 +232,14 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
   <div class="wrap">
     <div class="hero-grid"><div>
     <div class="label">The Hunger Games · 4 tributes · 4 districts</div>
-    <h1>Four District<br><span>Games</span></h1>
+    <h1>Four District<br><span class="gold-text">Games</span></h1>
     <p>Four friends, four districts, one arena. Every tribute starts with 3 lives. Each weapon takes away part of a life, medicine gives some back, and the last tribute standing wins.</p>
     </div><svg class="hero-seal" role="img" aria-label="Gold seal of the Four District Games"><use href="#sym-seal"/></svg></div>
     <div class="rules">
       <div class="chip"><b>3</b> lives each</div>
       <div class="chip"><b>7</b> weapons</div>
       <div class="chip">Medicine <b>+1</b> life</div>
-      <div class="chip">Last one standing <b>wins</b></div>
+      <div class="chip">Use <b>anything</b> as a weapon</div>
     </div>
   </div>
 </header>
@@ -227,9 +257,13 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       <div class="sec-head"><h2>The Armory</h2><span class="label">Weapons available in the arena</span></div>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Weapon</th><th>Damage per hit</th><th>Life taken</th><th>Hits to knock out</th><th>Specialist</th></tr></thead>
+          <thead><tr><th>Weapon</th><th>Damage</th><th>Life taken</th><th>Hits to knock out</th><th>Or use</th><th>Specialist</th></tr></thead>
           <tbody id="armoryBody"></tbody>
         </table>
+      </div>
+      <div class="anything">
+        <strong class="gold-text">You can use anything</strong>
+        <p>No bow? No blaster? Grab whatever is around: a pillow, a sock, a spoon, a broom, a pool noodle. Before the games, decide what each thing stands for, and it counts as that weapon.</p>
       </div>
       <div class="med">
         <strong>Medicine</strong>
@@ -239,57 +273,68 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
     </div>
   </section>
 
-  <section id="tracker">
-    <div class="wrap">
-      <div class="sec-head"><h2>Life Tracker</h2><span class="label">Each block is 1/3 of a life</span></div>
-      <div class="players" id="players"></div>
-      <div class="tracker-foot">
-        <span class="label" id="winner">All tributes alive</span>
-        <button class="btn ghost" id="resetAll" type="button">Start a new game</button>
-      </div>
-      <div class="log"><div class="label" style="margin-bottom:.5rem">Arena log</div><ol id="log"></ol></div>
-    </div>
-  </section>
-
   <section id="training">
     <div class="wrap">
-      <div class="sec-head"><h2>Training Center</h2><span class="label">Check off drills before the games</span></div>
-      <div class="stations" id="stations"></div>
+      <div class="sec-head"><h2>Training Center</h2><span class="label">Step 1: pick your district</span></div>
+      <div class="picker" id="picker"></div>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tab-drills" aria-selected="true" type="button">Guided drills</button>
+        <button class="tab" role="tab" id="tab-rush" aria-selected="false" type="button">Weapon Rush</button>
+      </div>
+      <div id="panel-drills"></div>
+      <div id="panel-rush" hidden>
+        <div class="rush-setup">
+          <h3>Weapon Rush</h3>
+          <ol>
+            <li>Put a pile of weapons in the middle of the room. You can use anything (see the list below).</li>
+            <li>Stand back about 10 steps from the pile with your phone or laptop where you can see it.</li>
+            <li>The screen counts down <b>3, 2, 1</b>, then says <b>RUN</b>. Run to the pile.</li>
+            <li>3 seconds later, weapons start flying. Grab the one the screen calls out, in real life, then tap <b>Got it</b>.</li>
+          </ol>
+          <div class="subs" id="subs"></div>
+          <div class="opts">
+            <label for="speed"><span class="label">Speed</span>
+              <select id="speed"><option value="4000">Easy (4 sec)</option><option value="2500" selected>Normal (2.5 sec)</option><option value="1500">Crazy (1.5 sec)</option></select></label>
+            <label for="rounds"><span class="label">Weapons to grab</span>
+              <select id="rounds"><option>5</option><option selected>10</option><option>20</option></select></label>
+            <button class="btn gold go" id="startRush" type="button">Start</button>
+          </div>
+          <span class="label" id="rushNote"></span>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
-<footer><div class="wrap">May the odds be ever in your favor. Tracker and training progress save on this device only.</div></footer>
+<div class="rush" id="rush" hidden>
+  <div class="flyers" id="flyers"></div>
+  <div class="stage" id="stage"></div>
+  <div class="rush-bar" id="rushBar"></div>
+</div>
+
+<footer><div class="wrap">May the odds be ever in your favor. Your district choice and drill progress save on this device only.</div></footer>
 
 <script>
 const DISTRICTS = [
-  { num: 12, name: "Finn", spec: "Bow and Arrow", sym: "sym-bow", c: "--d12", motto: "Never misses twice." },
-  { num: 3,  name: "Emily", spec: "Guns", sym: "sym-gun", c: "--d3", motto: "Locked on target." },
-  { num: 1,  name: "Leila", spec: "Whips", sym: "sym-whip", c: "--d1", motto: "Crack first, ask later." },
-  { num: 7,  name: "Arvin", spec: "Projectiles", sym: "sym-proj", c: "--d7", motto: "Anything can be thrown." },
+  { num: 12, name: "Finn", spec: "Bow and Arrow", sym: "sym-bow", c: "--d12", motto: "Never misses twice.", weapon: "bow" },
+  { num: 3,  name: "Emily", spec: "Guns", sym: "sym-gun", c: "--d3", motto: "Locked on target.", weapon: "gun" },
+  { num: 1,  name: "Leila", spec: "Whips", sym: "sym-whip", c: "--d1", motto: "Crack first, ask later.", weapon: "whip" },
+  { num: 7,  name: "Arvin", spec: "Projectiles", sym: "sym-proj", c: "--d7", motto: "Anything can be thrown.", weapon: "band" },
 ];
-// damage is in thirds of a life; 3 lives = 9 thirds
 const WEAPONS = [
-  { id: "bow",   name: "Bow and Arrow", dmg: 3, label: "1",   d: 12 },
-  { id: "gun",   name: "Gun",           dmg: 3, label: "1",   d: 3 },
-  { id: "whip",  name: "Whip (jump rope)", dmg: 2, label: "2/3", d: 1 },
-  { id: "band",  name: "Rubber Band",   dmg: 2, label: "2/3", d: 7 },
-  { id: "knife", name: "Knife",         dmg: 2, label: "2/3", d: null },
-  { id: "long",  name: "Long Stick",    dmg: 1, label: "1/3", d: null },
-  { id: "short", name: "Short Stick",   dmg: 1, label: "1/3", d: null },
+  { id: "bow",   name: "Bow and Arrow", dmg: 3, label: "1",   d: 12,  sub: "A ruler or a bent hanger" },
+  { id: "gun",   name: "Gun",           dmg: 3, label: "1",   d: 3,   sub: "A spray bottle or a TV remote" },
+  { id: "whip",  name: "Whip",          dmg: 2, label: "2/3", d: 1,   sub: "A jump rope, scarf or belt" },
+  { id: "band",  name: "Rubber Band",   dmg: 2, label: "2/3", d: 7,   sub: "A hair tie or a balled-up sock" },
+  { id: "knife", name: "Knife",         dmg: 2, label: "2/3", d: null, sub: "A spoon or folded cardboard" },
+  { id: "long",  name: "Long Stick",    dmg: 1, label: "1/3", d: null, sub: "A broom or a pool noodle" },
+  { id: "short", name: "Short Stick",   dmg: 1, label: "1/3", d: null, sub: "A pencil or a wooden spoon" },
 ];
-const MAX = 9, MED = 3;
-const TRAINING = [
-  { title: "Archery Range", d: 12, drills: ["Hit a target from 5 steps, 5 times in a row", "Hit a target from 10 steps", "Shoot while walking", "Shoot 3 arrows in under 15 seconds"] },
-  { title: "Blaster Range", d: 3, drills: ["Knock over 5 cups from 8 steps", "Reload in under 5 seconds", "Hit a moving target (someone walking)", "Shoot from behind cover and duck back"] },
-  { title: "Whip Circle", d: 1, drills: ["Jump rope 30 times without stopping", "Snap the rope at a cone 5 times", "Hit a target on your left and right", "Wrap the rope around a pole from 2 steps"] },
-  { title: "Throwing Line", d: 7, drills: ["Rubber band a can off a table from 6 steps", "Hit 3 different targets in a row", "Throw with your weak hand", "Hit a target while it swings"] },
-  { title: "Close Combat", d: null, drills: ["Block 5 stick swings in a row", "Practice knife tags on a dummy", "Long stick: tag a target 2 steps away", "Short stick: dodge and tag back"] },
-  { title: "Survival Skills", d: null, drills: ["Find 3 hiding spots in the arena", "Sprint to the medicine drop and back", "Hide for 2 minutes without being found", "Make an alliance plan (and a backup plan)"] },
-];
-
+const MAX = 9;
 const byNum = n => DISTRICTS.find(d => d.num === n);
+const wById = id => WEAPONS.find(w => w.id === id);
 const col = d => d ? `var(${byNum(d).c})` : "var(--ash)";
+const icon = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#w-${id}"/></svg>`;
 const store = {
   get(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -298,7 +343,8 @@ const store = {
 // Districts
 document.getElementById("districtGrid").innerHTML = DISTRICTS.map(d => `
   <article class="crest" style="--c: var(${d.c})">
-    <div class="top"><div class="num">${String(d.num).padStart(2, "0")}</div><svg aria-hidden="true"><use href="#${d.sym}"/></svg></div>
+    <svg aria-hidden="true"><use href="#${d.sym}"/></svg>
+    <div class="num">${String(d.num).padStart(2, "0")}</div>
     <div class="label">District ${d.num}</div>
     <h3>${d.name}</h3>
     <div class="spec">Specialty: <b>${d.spec}</b></div>
@@ -308,69 +354,255 @@ document.getElementById("districtGrid").innerHTML = DISTRICTS.map(d => `
 // Armory
 const pips = dmg => { let h = ""; for (let i = 0; i < 3; i++) h += `<span class="pip ${i < dmg ? "on" : ""}"></span>`; return `<span class="pips" aria-label="${dmg} of 3 thirds">${h}</span>`; };
 document.getElementById("armoryBody").innerHTML = WEAPONS.map(w => `
-  <tr><td class="w">${w.name}</td><td>${pips(w.dmg)}</td><td class="n">${w.label} life</td><td class="n">${Math.ceil(MAX / w.dmg)} hits</td>
+  <tr><td class="w"><span class="wname">${icon(w.id)}${w.name}</span></td><td>${pips(w.dmg)}</td><td class="n">${w.label} life</td><td class="n">${Math.ceil(MAX / w.dmg)} hits</td>
+  <td class="sub">${w.sub}</td>
   <td>${w.d ? `<span class="tag" style="--c:${col(w.d)}">District ${w.d}</span>` : `<span class="label">Anyone</span>`}</td></tr>`).join("");
+document.getElementById("subs").innerHTML = WEAPONS.map(w => `<div>${icon(w.id)}<span><b>${w.name}</b>${w.sub}</span></div>`).join("");
 
-// Tracker
-let hp = store.get("fdg-hp", null) || Object.fromEntries(DISTRICTS.map(d => [d.num, MAX]));
-let log = store.get("fdg-log", []);
-const fmt = t => { const w = Math.floor(t / 3), r = t % 3; if (!t) return "0"; return (w ? w : "") + (r ? (w ? " " : "") + r + "/3" : ""); };
-const weaponOpts = WEAPONS.map(w => `<option value="${w.id}">${w.name} (−${w.label})</option>`).join("");
-
-function renderPlayers() {
-  document.getElementById("players").innerHTML = DISTRICTS.map(d => {
-    const t = hp[d.num], out = t <= 0;
-    let lives = "";
-    for (let l = 0; l < 3; l++) { let s = ""; for (let j = 0; j < 3; j++) s += `<i class="${l * 3 + j < t ? "" : "gone"}"></i>`; lives += `<span class="life">${s}</span>`; }
-    return `<article class="player ${out ? "out" : ""}" style="--c: var(${d.c})">
-      <div class="row"><h3>${d.name}<small>D${d.num}</small></h3><span class="status ${out ? "dead" : "alive"}">${out ? "Out" : "Alive"}</span></div>
-      <div class="row"><div class="lives" aria-label="${fmt(t)} of 3 lives">${lives}</div><span class="count">${fmt(t)} / 3 lives</span></div>
-      <div class="controls">
-        <select id="w-${d.num}" aria-label="Weapon that hit ${d.name}" ${out ? "disabled" : ""}>${weaponOpts}</select>
-        <button class="btn hit" type="button" data-hit="${d.num}" ${out ? "disabled" : ""}>Hit</button>
-        <button class="btn heal" type="button" data-heal="${d.num}" ${out || t >= MAX ? "disabled" : ""}>Medicine</button>
-      </div></article>`;
-  }).join("");
-  const alive = DISTRICTS.filter(d => hp[d.num] > 0);
-  document.getElementById("winner").textContent = alive.length === 1 ? `Victor: ${alive[0].name} of District ${alive[0].num}` : alive.length === 0 ? "No tributes left" : `${alive.length} tributes alive`;
-  document.getElementById("log").innerHTML = log.length ? log.map(e => `<li><span>${e}</span></li>`).join("") : `<li>No hits yet. Pick a weapon and press Hit when someone gets tagged.</li>`;
-  store.set("fdg-hp", hp); store.set("fdg-log", log);
+/* ---------- Drill pictures: a stick-figure tribute + gear + target ---------- */
+const L = (a, w = 3.2) => `<path d="M${a[0]} ${a[1]} L${a[2]} ${a[3]}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/>`;
+const G = (d, w = 3) => `<path d="${d}" fill="none" stroke="url(#gold)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const POSES = {
+  bow:     { h: [45, 28], s: [[45,36,45,66],[45,44,72,44],[45,44,54,40],[54,40,58,44],[45,66,35,96],[45,66,56,96]],
+             g: G("M72 24 Q86 44 72 64", 3.5) + G("M72 24 L58 44 L72 64", 1) + G("M58 44 L100 44", 2) + `<path d="M104 44 L97 40 L97 48 Z" fill="url(#gold)"/>` },
+  blaster: { h: [45, 28], s: [[45,36,45,66],[45,44,70,46],[45,44,64,48],[45,66,36,96],[45,66,54,96]],
+             g: `<rect x="68" y="41" width="18" height="6" fill="url(#gold)"/><rect x="70" y="46" width="5" height="9" fill="url(#gold)"/>` + G("M92 44 H100 M106 44 H114", 2) },
+  throw:   { h: [42, 28], s: [[43,36,47,66],[44,44,28,26],[44,44,60,56],[47,66,34,96],[47,66,60,94]],
+             g: `<circle cx="26" cy="22" r="4" fill="url(#gold)"/>` + `<path d="M32 18 Q80 -4 124 46" fill="none" stroke="url(#gold)" stroke-width="2" stroke-dasharray="5 5"/>` },
+  whip:    { h: [45, 28], s: [[45,36,45,66],[45,44,60,26],[45,44,38,58],[45,66,36,96],[45,66,54,96]],
+             g: G("M60 26 L66 17", 5) + G("M66 17 Q108 0 126 62", 2) },
+  jump:    { h: [45, 18], s: [[45,26,45,54],[45,34,32,48],[45,34,58,48],[45,54,38,70],[38,70,44,82],[45,54,52,70],[52,70,58,82]],
+             g: G("M32 48 Q20 104 45 100 Q70 104 58 48", 2.2) + `<ellipse cx="45" cy="100" rx="16" ry="2.5" fill="currentColor" opacity=".2"/>` },
+  run:     { h: [50, 28], s: [[49,36,43,64],[47,44,60,52],[47,44,32,40],[43,64,58,80],[58,80,56,96],[43,64,30,84],[30,84,22,90]],
+             g: G("M8 40 H24 M4 52 H20 M10 64 H26", 1.6) },
+  block:   { h: [45, 30], s: [[45,38,45,66],[45,46,32,24],[45,46,58,24],[45,66,34,96],[45,66,56,96]],
+             g: G("M20 22 L72 22", 5) + G("M104 4 L80 18", 5) },
+  stab:    { h: [47, 30], s: [[47,38,49,66],[47,46,68,50],[47,46,36,58],[49,66,32,96],[49,66,66,94]],
+             g: `<path d="M68 50 L86 45 L84 50 Z" fill="url(#gold)"/>` + G("M64 51 L70 49", 4) },
+  poke:    { h: [45, 28], s: [[45,36,45,66],[45,44,62,48],[45,44,56,53],[45,66,34,96],[45,66,56,96]],
+             g: G("M36 56 L122 38", 4) },
+  crouch:  { h: [50, 58], s: [[50,66,42,80],[42,80,54,88],[54,88,54,98],[42,80,36,98],[49,70,62,74]],
+             g: `<rect x="64" y="64" width="26" height="34" fill="none" stroke="url(#gold)" stroke-width="2.4"/>` + G("M62 74 L78 72", 2) },
+};
+const TARGETS = {
+  target: `<line x1="138" y1="72" x2="138" y2="98" stroke="url(#gold)" stroke-width="2"/><circle cx="138" cy="56" r="17" fill="none" stroke="url(#gold)" stroke-width="2.4"/><circle cx="138" cy="56" r="10" fill="none" stroke="url(#gold)" stroke-width="2.4"/><circle cx="138" cy="56" r="3.5" fill="url(#gold)"/>`,
+  cups: [[124,82],[140,82],[132,66]].map(([x,y]) => `<path d="M${x} ${y} h12 l-2 16 h-8 Z" fill="none" stroke="url(#gold)" stroke-width="2.2"/>`).join("") + `<line x1="116" y1="98.5" x2="152" y2="98.5" stroke="url(#gold)" stroke-width="1.5"/>`,
+  cone: `<path d="M130 98 L138 66 L146 98 Z" fill="none" stroke="url(#gold)" stroke-width="2.4"/><path d="M133 86 H143" stroke="url(#gold)" stroke-width="2"/><path d="M124 98 H152" stroke="url(#gold)" stroke-width="2.4"/>`,
+  can: `<rect x="114" y="74" width="40" height="4" fill="url(#gold)"/><path d="M118 78 V98 M150 78 V98" stroke="url(#gold)" stroke-width="2"/><rect x="129" y="58" width="11" height="16" rx="2" fill="none" stroke="url(#gold)" stroke-width="2.2"/>`,
+  pole: `<path d="M136 20 V98" stroke="url(#gold)" stroke-width="4"/><path d="M128 98 H144" stroke="url(#gold)" stroke-width="2.4"/>`,
+  pair: `<circle cx="126" cy="40" r="9" fill="none" stroke="url(#gold)" stroke-width="2.2"/><circle cx="126" cy="40" r="3" fill="url(#gold)"/><circle cx="146" cy="72" r="9" fill="none" stroke="url(#gold)" stroke-width="2.2"/><circle cx="146" cy="72" r="3" fill="url(#gold)"/>`,
+  three: [[118,38],[136,58],[150,82]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="7" fill="none" stroke="url(#gold)" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="2.4" fill="url(#gold)"/>`).join(""),
+  timer: `<circle cx="136" cy="54" r="16" fill="none" stroke="url(#gold)" stroke-width="2.4"/><path d="M136 54 V44 M136 54 L143 58 M132 34 H140" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round"/><text x="136" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="currentColor">5 SEC</text>`,
+  none: "",
+};
+function scene(st) {
+  const p = POSES[st.pose];
+  const dist = st.dist ? `<path d="M60 104 H128" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/><text x="94" y="102" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7.5" fill="currentColor" opacity=".8">${st.dist}</text>` : "";
+  return `<svg viewBox="0 0 160 110" role="img" aria-label="${st.title}">
+    <line x1="4" y1="98.5" x2="156" y2="98.5" stroke="currentColor" stroke-width="1" opacity=".25"/>
+    ${TARGETS[st.target || "none"]}${dist}
+    <circle cx="${p.h[0]}" cy="${p.h[1]}" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/>
+    ${p.s.map(s => L(s)).join("")}${p.g}</svg>`;
 }
-document.getElementById("players").addEventListener("click", e => {
-  const hit = e.target.dataset.hit, heal = e.target.dataset.heal;
-  if (hit) {
-    const w = WEAPONS.find(x => x.id === document.getElementById("w-" + hit).value), d = byNum(+hit);
-    hp[hit] = Math.max(0, hp[hit] - w.dmg);
-    log.unshift(`${d.name} hit by ${w.name}: −${w.label} → ${fmt(hp[hit])} left${hp[hit] === 0 ? ". OUT!" : ""}`);
-  } else if (heal) {
-    const d = byNum(+heal);
-    hp[heal] = Math.min(MAX, hp[heal] + MED);
-    log.unshift(`${d.name} used medicine → ${fmt(hp[heal])} lives`);
+
+const DRILLS = {
+  12: [
+    { title: "Side-on stance", pose: "bow", target: "none", reps: "Hold 10 seconds × 3", how: "Stand sideways to your target with feet shoulder-width apart. Bow arm straight out, pull hand back to your cheek. Freeze and hold it." },
+    { title: "Close shots", pose: "bow", target: "target", dist: "5 STEPS", reps: "5 hits in a row", how: "From 5 steps away, aim at the middle of the target. If you miss, start your count over." },
+    { title: "Long shots", pose: "bow", target: "target", dist: "10 STEPS", reps: "3 hits out of 5", how: "Back up to 10 steps. Aim a little higher than before, because the arrow drops over distance." },
+    { title: "Run and shoot", pose: "run", target: "target", reps: "5 rounds", how: "Run 5 steps, stop, turn side-on and shoot. The faster you can set your stance, the better." },
+  ],
+  3: [
+    { title: "Two-hand grip", pose: "blaster", target: "none", reps: "Hold 10 seconds × 3", how: "Hold the blaster with both hands, arms almost straight. Line up the front of the blaster with your target before you squeeze." },
+    { title: "Cup knockdown", pose: "blaster", target: "cups", dist: "8 STEPS", reps: "Knock down all 3 cups", how: "Stack 3 cups in a pyramid 8 steps away. Knock them all down using as few darts as you can." },
+    { title: "Speed reload", pose: "blaster", target: "timer", reps: "Under 5 seconds × 3", how: "Have a friend time you. Empty the blaster, reload it and aim again in under 5 seconds." },
+    { title: "Shoot from cover", pose: "crouch", target: "target", reps: "5 pop-ups", how: "Hide behind a box or couch. Pop up, take one shot, and duck back down before anyone can tag you." },
+  ],
+  1: [
+    { title: "Jump rope warm-up", pose: "jump", target: "none", reps: "30 jumps without stopping", how: "Get used to the rope. Keep your wrists doing the work, not your whole arm." },
+    { title: "Cone snap", pose: "whip", target: "cone", dist: "3 STEPS", reps: "5 hits", how: "Stand 3 steps from a cone or bottle. Swing the rope overhead and snap it forward to hit it." },
+    { title: "Left and right", pose: "whip", target: "pair", reps: "5 each side", how: "Set two targets, one high and one low. Hit one, then switch to the other as fast as you can." },
+    { title: "Pole wrap", pose: "whip", target: "pole", dist: "2 STEPS", reps: "3 wraps", how: "From 2 steps away, throw the rope so it wraps around a pole or chair leg. This is how you grab a weapon from someone." },
+  ],
+  7: [
+    { title: "Rubber band aim", pose: "blaster", target: "none", reps: "10 practice pulls", how: "Hook the band on your thumb tip, pull the other end back with your other hand, and point your thumb at the target before letting go." },
+    { title: "Can knockoff", pose: "throw", target: "can", dist: "6 STEPS", reps: "Knock it off 3 times", how: "Put a can or cup on a table 6 steps away. Shoot or throw until it falls off." },
+    { title: "Three in a row", pose: "throw", target: "three", reps: "Hit all 3 targets", how: "Set three targets at different heights. Hit them in order, top to bottom, without missing." },
+    { title: "Weak hand", pose: "throw", target: "target", dist: "4 STEPS", reps: "3 hits", how: "Throw with the hand you don't normally use. In the arena you might not get to pick." },
+  ],
+};
+const SHARED = [
+  { title: "Close combat block", pose: "block", target: "none", reps: "Block 5 swings", how: "Hold a long stick over your head with both hands. A friend swings a pool noodle slowly and you block it." },
+  { title: "Knife tag", pose: "stab", target: "target", reps: "5 tags", how: "Step forward and tag a pillow or dummy with a foam knife, then step back out of reach." },
+  { title: "Long stick reach", pose: "poke", target: "target", dist: "2 STEPS", reps: "5 tags", how: "Use the long stick to tag a target from 2 steps away so they can't reach you back." },
+  { title: "Cornucopia sprint", pose: "run", target: "none", reps: "Then try Weapon Rush", how: "Sprint to a pile of weapons, grab one and run back. When you're ready, open the Weapon Rush tab and let the screen pick for you." },
+];
+
+let picked = store.get("fdg-district", 12);
+if (!byNum(picked)) picked = 12;
+let step = 0;
+let progress = store.get("fdg-drills", {});
+const steps = () => [...DRILLS[picked], ...SHARED];
+
+function renderPicker() {
+  document.getElementById("picker").innerHTML = DISTRICTS.map(d => `
+    <button class="pick" type="button" data-d="${d.num}" aria-pressed="${d.num === picked}">
+      <svg aria-hidden="true"><use href="#${d.sym}"/></svg><b>${d.name}</b><span>District ${d.num}</span></button>`).join("");
+}
+function renderDrill() {
+  const list = steps(), st = list[step], d = byNum(picked);
+  const key = i => `${picked}-${i}`;
+  const isShared = step >= DRILLS[picked].length;
+  document.getElementById("panel-drills").innerHTML = `
+    <div class="drill">
+      <div class="scene">${scene(st)}</div>
+      <div class="drill-body">
+        <div class="label">${isShared ? "Everyone · close combat and survival" : `District ${d.num} · ${d.spec}`} · Step ${step + 1} of ${list.length}</div>
+        <div class="dots">${list.map((_, i) => `<i class="${i === step ? "on" : progress[key(i)] ? "done" : ""}"></i>`).join("")}</div>
+        <h3>${st.title}</h3>
+        <p>${st.how}</p>
+        <div class="reps">${st.reps}</div>
+        <div class="nav">
+          <button class="btn ghost" type="button" id="prev" ${step === 0 ? "disabled" : ""}>Back</button>
+          <button class="btn gold" type="button" id="next">${progress[key(step)] ? "Done ✓ · Next" : "I did it · Next"}</button>
+        </div>
+      </div>
+    </div>`;
+}
+document.getElementById("picker").addEventListener("click", e => {
+  const b = e.target.closest("[data-d]"); if (!b) return;
+  picked = +b.dataset.d; step = 0; store.set("fdg-district", picked);
+  renderPicker(); renderDrill(); renderRushNote();
+});
+document.getElementById("panel-drills").addEventListener("click", e => {
+  if (e.target.id === "prev" && step > 0) step--;
+  else if (e.target.id === "next") {
+    progress[`${picked}-${step}`] = true; store.set("fdg-drills", progress);
+    step = step < steps().length - 1 ? step + 1 : 0;
   } else return;
-  renderPlayers();
+  renderDrill();
 });
-document.getElementById("resetAll").addEventListener("click", () => {
-  hp = Object.fromEntries(DISTRICTS.map(d => [d.num, MAX])); log = []; renderPlayers();
-});
-renderPlayers();
-
-// Training
-let done = store.get("fdg-train", {});
-function renderTraining() {
-  document.getElementById("stations").innerHTML = TRAINING.map((s, i) => {
-    const n = s.drills.filter((_, j) => done[`${i}-${j}`]).length;
-    return `<article class="station">
-      <h3>${s.title} ${s.d ? `<span class="tag" style="--c:${col(s.d)}">D${s.d} specialty</span>` : `<span class="label">Everyone</span>`}</h3>
-      <div class="progress" aria-hidden="true"><div style="width:${n / s.drills.length * 100}%"></div></div>
-      <ul>${s.drills.map((dr, j) => `<li><label><input type="checkbox" id="t-${i}-${j}" data-k="${i}-${j}" ${done[`${i}-${j}`] ? "checked" : ""}><span>${dr}</span></label></li>`).join("")}</ul>
-      <span class="label">${n} of ${s.drills.length} done</span></article>`;
-  }).join("");
+function showTab(which) {
+  const drills = which === "drills";
+  document.getElementById("tab-drills").setAttribute("aria-selected", drills);
+  document.getElementById("tab-rush").setAttribute("aria-selected", !drills);
+  document.getElementById("panel-drills").hidden = !drills;
+  document.getElementById("panel-rush").hidden = drills;
 }
-document.getElementById("stations").addEventListener("change", e => {
-  const k = e.target.dataset.k; if (!k) return;
-  done[k] = e.target.checked; store.set("fdg-train", done); renderTraining();
+document.getElementById("tab-drills").onclick = () => showTab("drills");
+document.getElementById("tab-rush").onclick = () => showTab("rush");
+function renderRushNote() {
+  const d = byNum(picked);
+  document.getElementById("rushNote").textContent = `Training as ${d.name}, District ${d.num}. Your ${wById(d.weapon).name.toLowerCase()} gets called more often.`;
+}
+renderPicker(); renderDrill(); renderRushNote();
+
+/* ---------- Weapon Rush ---------- */
+const rushEl = document.getElementById("rush"), stage = document.getElementById("stage"), bar = document.getElementById("rushBar"), flyersEl = document.getElementById("flyers");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let R = null, audio = null;
+function beep(freq = 660, dur = .15, vol = .25) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = "square"; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(audio.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + dur); o.stop(audio.currentTime + dur);
+  } catch {}
+}
+const later = (fn, ms) => { const t = setTimeout(fn, ms); R.timers.push(t); return t; };
+function buildCalls(n) {
+  const mine = byNum(picked).weapon, pool = [...WEAPONS.map(w => w.id), mine, mine];
+  const out = [];
+  while (out.length < n) { const id = pool[Math.floor(Math.random() * pool.length)]; if (id !== out[out.length - 1]) out.push(id); }
+  return out;
+}
+function startRush() {
+  const n = +document.getElementById("rounds").value, ms = +document.getElementById("speed").value;
+  R = { calls: buildCalls(n), ms, i: -1, score: 0, got: false, timers: [], raf: 0, fly: [], speed: 0 };
+  rushEl.hidden = false; document.body.style.overflow = "hidden";
+  bar.innerHTML = `<button class="btn ghost" type="button" id="stopRush">Stop</button>`;
+  flyersEl.innerHTML = "";
+  beep(1, .01, .001);
+  [3, 2, 1].forEach((num, k) => later(() => { stage.innerHTML = `<div class="grab-label">Get ready</div><div class="big gold-text pop">${num}</div>`; beep(520, .18); }, k * 1000));
+  later(() => { stage.innerHTML = `<div class="big run">Run!</div><div class="grab-label">Weapons drop in 3 seconds</div>`; beep(880, .5, .3); }, 3000);
+  later(startChaos, 6000);
+}
+function startChaos() {
+  const W = innerWidth, H = innerHeight;
+  R.fly = Array.from({ length: reduce ? 7 : 16 }, (_, k) => {
+    const id = WEAPONS[k % WEAPONS.length].id;
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    el.innerHTML = `<use href="#w-${id}"/>`; flyersEl.appendChild(el);
+    return { el, x: Math.random() * (W - 64), y: Math.random() * (H - 64), vx: (Math.random() - .5) * 9, vy: (Math.random() - .5) * 9, r: Math.random() * 360, vr: (Math.random() - .5) * 14 };
+  });
+  R.speed = reduce ? .15 : 1;
+  const tick = () => {
+    const W = innerWidth - 64, H = innerHeight - 64;
+    for (const f of R.fly) {
+      f.x += f.vx * R.speed; f.y += f.vy * R.speed; f.r += f.vr * R.speed;
+      if (f.x < 0 || f.x > W) { f.vx *= -1; f.x = Math.max(0, Math.min(W, f.x)); }
+      if (f.y < 0 || f.y > H) { f.vy *= -1; f.y = Math.max(0, Math.min(H, f.y)); }
+      f.el.style.transform = `translate(${f.x}px, ${f.y}px) rotate(${f.r}deg)`;
+    }
+    R.raf = requestAnimationFrame(tick);
+  };
+  tick();
+  bar.innerHTML = `<button class="btn gold go" type="button" id="gotIt">Got it!</button><button class="btn ghost" type="button" id="stopRush">Stop</button>`;
+  nextCall();
+}
+function nextCall() {
+  R.timers.forEach(clearTimeout); R.timers = [];
+  R.i++; R.got = false;
+  if (R.i >= R.calls.length) return finishRush();
+  if (!reduce) R.speed = 1 + R.i * .12;
+  const w = wById(R.calls[R.i]);
+  const mine = w.id === byNum(picked).weapon;
+  stage.innerHTML = `
+    <div class="grab-label">Grab the</div>
+    <svg class="grab-icon pop" aria-hidden="true"><use href="#w-${w.id}"/></svg>
+    <div class="grab-name gold-text pop">${w.name}</div>
+    <div class="grab-sub">${mine ? "Your specialty! " : ""}Or whatever you picked for it: ${w.sub.toLowerCase()}</div>
+    <div class="timebar"><div id="tb"></div></div>
+    <div class="score">${R.i + 1} of ${R.calls.length} · grabbed ${R.score}</div>`;
+  const tb = document.getElementById("tb");
+  tb.style.transition = "none"; tb.style.width = "100%"; tb.offsetWidth;
+  tb.style.transition = `width ${R.ms}ms linear`; tb.style.width = "0%";
+  beep(mine ? 990 : 740, .12);
+  later(nextCall, R.ms);
+}
+function gotIt() {
+  if (!R || R.got || R.i < 0 || R.i >= R.calls.length) return;
+  R.got = true; R.score++; beep(1200, .08);
+  const s = stage.querySelector(".score"); if (s) { s.textContent = `Got it! ${R.score} grabbed`; s.classList.add("got-flash"); }
+  R.timers.forEach(clearTimeout); R.timers = [];
+  later(nextCall, 400);
+}
+function finishRush() {
+  cancelAnimationFrame(R.raf); R.speed = 0;
+  const n = R.calls.length, pct = R.score / n;
+  const msg = pct === 1 ? "Perfect! Ready for the arena." : pct >= .7 ? "Strong run. A few more and you're unstoppable." : pct >= .4 ? "Not bad. Try again and get faster." : "Keep training, tribute.";
+  stage.innerHTML = `<div class="grab-label">Weapon Rush complete</div><div class="big gold-text pop">${R.score}/${n}</div><div class="grab-sub">${msg}</div>`;
+  bar.innerHTML = `<button class="btn gold go" type="button" id="againRush">Again</button><button class="btn ghost" type="button" id="stopRush">Close</button>`;
+  beep(660, .15); setTimeout(() => beep(990, .3), 180);
+}
+function stopRush() {
+  if (!R) return;
+  R.timers.forEach(clearTimeout); cancelAnimationFrame(R.raf); R = null;
+  rushEl.hidden = true; document.body.style.overflow = ""; flyersEl.innerHTML = ""; stage.innerHTML = "";
+}
+document.getElementById("startRush").onclick = startRush;
+bar.addEventListener("click", e => {
+  const id = e.target.closest("button")?.id;
+  if (id === "gotIt") gotIt();
+  else if (id === "stopRush") stopRush();
+  else if (id === "againRush") { stopRush(); startRush(); }
 });
-renderTraining();
+addEventListener("keydown", e => {
+  if (rushEl.hidden) return;
+  if (e.key === "Escape") stopRush();
+  if (e.key === " " || e.key === "Enter") { e.preventDefault(); gotIt(); }
+});
 </script>
 </body>
 </html>
