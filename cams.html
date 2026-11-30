@@ -125,6 +125,27 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .shop-item code { font-family: var(--mono); font-size: 1.2rem; letter-spacing: .15em; color: var(--gold); }
 .shop-item b { display: block; font-family: var(--display); font-size: 1.1rem; text-transform: uppercase; }
 .shop-item span { font-size: 12px; color: var(--ash); }
+.fallen-panel { background: var(--coal-2); border: 1px solid var(--coal-3); padding: 1rem; display: flex; flex-direction: column; gap: .7rem; }
+.fallen-panel h3 { font-size: 1.6rem; font-weight: 900; }
+.fallen-head { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.trib-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; }
+.trib { border: 1px solid var(--coal-3); background: var(--coal); padding: .6rem .7rem; display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.trib b { font-family: var(--display); font-size: 1.4rem; text-transform: uppercase; }
+.trib .label { font-size: 10px; }
+.trib.dead { border-color: var(--live); }
+.trib.dead b { color: var(--ash); text-decoration: line-through; text-decoration-color: var(--live); text-decoration-thickness: 3px; }
+.trib .when { font-family: var(--mono); font-size: 11px; color: var(--live); }
+.ann { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; text-align: center; cursor: pointer;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  background: radial-gradient(circle at 50% 40%, rgba(40,14,8,.97), rgba(10,6,3,.98)); animation: popin .5s ease-out; }
+.ann h2 { font-size: clamp(2.8rem, 12vw, 6rem); font-weight: 900; }
+.ann .faces { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; max-width: 900px; }
+.ann .face { border: 2px solid var(--live); padding: .6rem 1rem; min-width: 140px; }
+.ann .face b { display: block; font-family: var(--display); font-weight: 900; font-size: clamp(1.8rem, 7vw, 3rem); text-transform: uppercase; }
+.ann .face span { font-family: var(--mono); font-size: 12px; color: var(--ash); }
+.ann .face.new { background: rgba(224,71,58,.18); }
+.ann .face.new span::after { content: " · new"; color: var(--live); }
+.ann p { margin: 0; color: var(--ash); }
 @keyframes popin { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 .go-btn { font-family: var(--display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; padding: .5rem 1.6rem; }
 .areas { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
@@ -225,6 +246,17 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
       <p id="soonHint">Waiting for the Living Room camera to press GO.</p>
       <button class="btn small" type="button" id="startNow">Start now</button>
     </div>
+  </div>
+  <div class="fallen-panel">
+    <div class="fallen-head">
+      <h3>Fallen <span class="gold">tributes</span></h3>
+      <span class="label" id="annNext">Announcements start with the game timer</span>
+      <span class="spacer"></span>
+      <button class="btn small" type="button" id="annNow">Announce now</button>
+      <button class="btn small" type="button" id="annClear">Clear all</button>
+    </div>
+    <p class="label" style="margin:0">Mark a tribute when they're out. Every camera shows who has fallen every 5 minutes of game time, so players only find out at the announcement.</p>
+    <div class="trib-grid" id="tribGrid"></div>
   </div>
   <div class="gifts">
     <h3>Sponsor <span class="gold">gifts</span></h3>
@@ -482,7 +514,7 @@ let gRun = false, gElapsed = 0, gLast = 0;
 const mmss = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 setInterval(() => { if (gRun) { const n = Date.now(); gElapsed += (n - gLast) / 1000; gLast = n; $("gTimer").textContent = mmss(gElapsed); } }, 250);
 $("gStart").onclick = () => { gRun = !gRun; gLast = Date.now(); $("gStart").textContent = gRun ? "Pause timer" : "Start timer"; $("gStart").classList.toggle("on", gRun); };
-$("gReset").onclick = () => { gElapsed = 0; gLast = Date.now(); $("gTimer").textContent = "00:00"; };
+$("gReset").onclick = () => { gElapsed = 0; gLast = Date.now(); $("gTimer").textContent = "00:00"; nextAnn = ANN_EVERY; };
 $("motionBtn").onclick = () => {
   motionOn = !motionOn; $("motionBtn").textContent = `Motion alerts: ${motionOn ? "on" : "off"}`; $("motionBtn").classList.toggle("on", motionOn);
   if (!motionOn) tiles.forEach(t => t.el.classList.remove("motion"));
@@ -574,6 +606,67 @@ function openSponsor(t) {
     $("giftDone").onclick = closeSponsor;
   };
 }
+/* ---- Fallen tributes ---- */
+const TRIBS = [{ name: "Finn", d: 12 }, { name: "Emily", d: 3 }, { name: "Leila", d: 1 }, { name: "Arvin", d: 7 }, { name: "Jesse", d: 10 }];
+const ANN_EVERY = 300;
+let deaths = {}, nextAnn = ANN_EVERY, clearArmed = null;
+try { deaths = JSON.parse(store.get("arena-deaths") || "{}"); } catch { deaths = {}; }
+const saveDeaths = () => store.set("arena-deaths", JSON.stringify(deaths));
+function renderTribs() {
+  $("tribGrid").innerHTML = TRIBS.map(t => {
+    const dd = deaths[t.name];
+    return `<div class="trib ${dd ? "dead" : ""}"><span class="label">District ${t.d}</span><b>${t.name}</b>
+      ${dd ? `<span class="when">Fell at ${dd.at}${dd.announced ? " · announced" : " · not announced yet"}</span>` : ""}
+      <button class="btn small" type="button" data-trib="${t.name}">${dd ? "Undo" : "Mark fallen"}</button></div>`;
+  }).join("");
+}
+$("tribGrid").addEventListener("click", e => {
+  const b = e.target.closest("[data-trib]"); if (!b) return;
+  const n = b.dataset.trib;
+  if (deaths[n]) delete deaths[n];
+  else deaths[n] = { at: gRun || gElapsed ? `game ${mmss(gElapsed)}` : new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), announced: false };
+  saveDeaths(); renderTribs();
+});
+function cannon(a, when) {
+  const len = a.sampleRate * 1.2, buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; f.type = "lowpass"; f.frequency.value = 180; g.gain.value = 1.6;
+  src.connect(f); f.connect(g); g.connect(a.destination); src.start(when);
+}
+function fallenHtml(list) {
+  return `<div class="label">The Games · announcement</div>
+    <h2 class="${list.length ? "" : "gold"}" style="${list.length ? "color:var(--live)" : ""}">${list.length ? "Fallen tributes" : "No one has fallen"}</h2>
+    ${list.length ? `<div class="faces">${list.map(f => `<div class="face ${f.isNew ? "new" : ""}"><b>${escHtml(f.name)}</b><span>District ${f.d}</span></div>`).join("")}</div>` : ""}
+    <p>${list.length ? `${TRIBS.length - list.length} tributes remain.` : `All ${TRIBS.length} tributes are still in the games.`}</p>
+    <span class="label">Tap to close</span>`;
+}
+const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function showAnn(list) {
+  let el = $("annBox");
+  if (!el) { el = document.createElement("div"); el.id = "annBox"; el.className = "ann"; document.body.appendChild(el); el.onclick = () => { el.hidden = true; }; }
+  el.innerHTML = fallenHtml(list); el.hidden = false;
+  clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 12000);
+  try { const a = actx = actx || new (window.AudioContext || window.webkitAudioContext)(); list.filter(f => f.isNew).forEach((f, i) => cannon(a, a.currentTime + .2 + i * 1.4)); } catch {}
+}
+function announce() {
+  const list = TRIBS.filter(t => deaths[t.name]).map(t => ({ name: t.name, d: t.d, isNew: !deaths[t.name].announced }));
+  conns.forEach(c => { try { c.open && c.send({ type: "fallen", list, total: TRIBS.length }); } catch {} });
+  showAnn(list);
+  list.forEach(f => deaths[f.name].announced = true); saveDeaths(); renderTribs();
+}
+setInterval(() => {
+  if (!gRun && !gElapsed) { $("annNext").textContent = "Announcements start with the game timer"; return; }
+  while (gElapsed >= nextAnn) { nextAnn += ANN_EVERY; announce(); }
+  $("annNext").textContent = gRun ? `Next announcement in ${mmss(nextAnn - gElapsed)}` : `Timer paused · next in ${mmss(nextAnn - gElapsed)}`;
+}, 500);
+$("annNow").onclick = announce;
+$("annClear").onclick = () => {
+  if (!clearArmed) { $("annClear").textContent = "Tap again to clear"; clearArmed = setTimeout(() => { clearArmed = null; $("annClear").textContent = "Clear all"; }, 3000); return; }
+  clearTimeout(clearArmed); clearArmed = null; $("annClear").textContent = "Clear all";
+  deaths = {}; saveDeaths(); renderTribs();
+};
+renderTribs();
 function closeSponsor() { $("sponsor").hidden = true; $("sheet").innerHTML = ""; }
 $("sponsor").addEventListener("click", e => { if (e.target.id === "sponsor") closeSponsor(); });
 renderGifts();
@@ -603,7 +696,7 @@ function goShow() {
     counting = false; started = true;
     s.hidden = true; $("soonBtn").classList.remove("on");
     setMode(null); spotlight(null);
-    gElapsed = 0; gLast = Date.now(); gRun = true; $("gTimer").textContent = "00:00"; $("gStart").textContent = "Pause timer"; $("gStart").classList.add("on");
+    gElapsed = 0; gLast = Date.now(); gRun = true; nextAnn = ANN_EVERY; $("gTimer").textContent = "00:00"; $("gStart").textContent = "Pause timer"; $("gStart").classList.add("on");
     broadcast();
   }, steps.length * 1000);
 }
@@ -630,6 +723,7 @@ function openData() {
     if (d && d.type === "state") { gameStarted = !!d.started; updateGo(); }
     if (d && d.type === "gift" && camName.toLowerCase() !== SHOP) showGift(d);
     if (d && d.type === "shoplist") renderShop(d.gifts || []);
+    if (d && d.type === "fallen" && Array.isArray(d.list)) showAnn(d.list);
   });
   c.on("close", () => { if (dConn === c) dConn = null; });
   c.on("error", () => { if (dConn === c) dConn = null; });
