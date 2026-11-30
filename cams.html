@@ -74,6 +74,17 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .tile.off video, .tile.off .tools, .tile.off .dot { display: none; }
 .tile.off { border-style: dashed; }
 .tile.off .tag { color: var(--ash); }
+.tile .tools { flex-wrap: wrap; justify-content: flex-end; max-width: 62%; }
+.tile.motion { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+.badge { position: absolute; bottom: .5rem; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; padding: .15rem .45rem; display: none; }
+.badge.m { left: .5rem; background: var(--gold); color: var(--coal); }
+.badge.r { right: .5rem; background: var(--live); color: var(--ink); }
+.tile.motion .badge.m, .tile.rec .badge.r { display: inline-block; }
+.tile .ago { font-family: var(--mono); font-size: 11px; color: var(--ash); text-transform: none; letter-spacing: 0; }
+.wall.hide-empty .tile.off { display: none; }
+.tools-row { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; }
+.timer { font-family: var(--mono); font-size: 1.3rem; font-variant-numeric: tabular-nums; color: var(--ink); border: 1px solid var(--coal-3); padding: .1rem .5rem; }
+.keys { font-family: var(--mono); font-size: 11px; color: var(--ash); }
 .areas { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
 .area { background: var(--coal-2); border: 2px solid var(--coal-3); padding: .8rem .6rem; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.25rem; text-transform: uppercase; text-align: left; }
 .area[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: linear-gradient(180deg, rgba(217,173,66,.14), var(--coal-2)); }
@@ -136,6 +147,18 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     <button class="btn small" type="button" id="fullBtn">Full screen</button>
     <button class="btn small" type="button" id="newCode">New code</button>
   </div>
+  <div class="tools-row">
+    <span class="label">Game</span><span class="timer" id="gTimer">00:00</span>
+    <button class="btn small" type="button" id="gStart">Start timer</button>
+    <button class="btn small" type="button" id="gReset">Reset</button>
+    <span class="spacer"></span>
+    <button class="btn small on" type="button" id="motionBtn">Motion alerts: on</button>
+    <button class="btn small" type="button" id="beepBtn">Alert beep: off</button>
+    <button class="btn small" type="button" id="followBtn">Follow action</button>
+    <button class="btn small" type="button" id="cycleBtn">Auto-cycle</button>
+    <button class="btn small" type="button" id="hideBtn">Hide empty areas</button>
+  </div>
+  <div class="keys">Keys: 1–9 show that area big · 0 show all · F follow action · C auto-cycle · M motion alerts</div>
   <div class="join" id="join">
     <div id="qr" aria-label="QR code to join as a camera"></div>
     <div>
@@ -244,18 +267,17 @@ function makeTile(name, fixed) {
   const el = document.createElement("div"); el.className = "tile off";
   el.innerHTML = `<video autoplay playsinline muted></video>
     <div class="empty"><span class="label">Waiting for camera</span></div>
-    <div class="tag"><span class="dot"></span><span class="nm"></span></div>
-    <div class="tools"><button class="btn small" type="button" data-act="sound">Sound off</button><button class="btn small" type="button" data-act="spot">Big</button></div>`;
+    <div class="tag"><span class="dot"></span><span class="nm"></span><span class="ago"></span></div>
+    <div class="tools"><button class="btn small" type="button" data-act="sound">Sound off</button><button class="btn small" type="button" data-act="snap">Snapshot</button><button class="btn small" type="button" data-act="rec">Record</button><button class="btn small" type="button" data-act="spot">Big</button></div>
+    <span class="badge m">MOTION</span><span class="badge r">● REC</span>`;
   el.querySelector(".nm").textContent = name;
   $("wall").appendChild(el);
   const t = { el, video: el.querySelector("video"), name, fixed, peer: null };
+  el._t = t;
   el.querySelector("[data-act=sound]").onclick = e => { t.video.muted = !t.video.muted; e.target.textContent = t.video.muted ? "Sound off" : "Sound on"; e.target.classList.toggle("on", !t.video.muted); };
-  el.querySelector("[data-act=spot]").onclick = e => {
-    const big = !el.classList.contains("big");
-    $("wall").querySelectorAll(".tile").forEach(x => { x.classList.remove("big"); x.querySelector("[data-act=spot]").textContent = "Big"; });
-    el.classList.toggle("big", big); $("wall").classList.toggle("spot", big);
-    e.target.textContent = big ? "Show all" : "Big";
-  };
+  el.querySelector("[data-act=spot]").onclick = () => { setMode(null); spotlight(bigT === t ? null : t); };
+  el.querySelector("[data-act=snap]").onclick = () => snap(t);
+  el.querySelector("[data-act=rec]").onclick = e => toggleRec(t, e.target);
   return t;
 }
 function addTile(id, name, stream) {
@@ -272,7 +294,9 @@ function addTile(id, name, stream) {
 function removeTile(id) {
   const t = tiles.get(id); if (!t) return;
   tiles.delete(id); t.peer = null;
-  if (t.el.classList.contains("big")) { t.el.classList.remove("big"); $("wall").classList.remove("spot"); t.el.querySelector("[data-act=spot]").textContent = "Big"; }
+  if (t.rec) t.rec.stop();
+  if (bigT === t) spotlight(null);
+  t.prev = null; t.motionAt = 0; t.el.classList.remove("motion"); t.el.querySelector(".ago").textContent = "";
   if (t.fixed) { t.video.srcObject = null; t.el.classList.remove("lost"); t.el.classList.add("off"); }
   else t.el.remove();
   updateCount();
@@ -282,6 +306,123 @@ function updateCount() {
   $("camCount").textContent = `${n} of ${AREAS.length} areas live`;
   $("join").hidden = n > 0 && !joinPinned;
 }
+/* ---- Watch tools: spotlight, motion, follow, cycle, snapshot, record, timer ---- */
+let bigT = null, mode = null, motionOn = true, beepOn = false, actx = null;
+const liveTiles = () => [...$("wall").children].map(el => el._t).filter(t => t && !t.el.classList.contains("off"));
+function spotlight(t) {
+  $("wall").querySelectorAll(".tile").forEach(x => { x.classList.remove("big"); x.querySelector("[data-act=spot]").textContent = "Big"; });
+  bigT = t && !t.el.classList.contains("off") ? t : null;
+  if (bigT) { bigT.el.classList.add("big"); bigT.el.querySelector("[data-act=spot]").textContent = "Show all"; }
+  $("wall").classList.toggle("spot", !!bigT);
+}
+function setMode(m) {
+  mode = m && mode === m ? null : m;
+  $("followBtn").classList.toggle("on", mode === "follow");
+  $("cycleBtn").classList.toggle("on", mode === "cycle");
+  $("followBtn").textContent = mode === "follow" ? "Following action" : "Follow action";
+  $("cycleBtn").textContent = mode === "cycle" ? "Cycling cameras" : "Auto-cycle";
+  if (mode === "cycle") cycleNext();
+  if (!mode && m) spotlight(null);
+}
+function beep() {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .25); o.stop(actx.currentTime + .25);
+  } catch {}
+}
+const mc = document.createElement("canvas"); mc.width = 64; mc.height = 36;
+const mx = mc.getContext("2d", { willReadFrequently: true });
+setInterval(() => {
+  if ($("watch").hidden) return;
+  const now = Date.now();
+  for (const t of tiles.values()) {
+    const v = t.video;
+    if (v.readyState >= 2) {
+      try {
+        mx.drawImage(v, 0, 0, 64, 36);
+        const d = mx.getImageData(0, 0, 64, 36).data, g = new Uint8Array(64 * 36);
+        let changed = 0;
+        for (let i = 0, j = 0; i < d.length; i += 4, j++) { g[j] = (d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10; if (t.prev && Math.abs(g[j] - t.prev[j]) > 28) changed++; }
+        const ratio = t.prev ? changed / g.length : 0; t.prev = g;
+        t.score = (t.score || 0) * .6 + ratio * .4;
+        if (ratio > .03) {
+          t.motionAt = now;
+          if (motionOn) { t.el.classList.add("motion"); if (beepOn && now - (t.alertAt || 0) > 8000) { t.alertAt = now; beep(); } }
+        }
+      } catch {}
+    }
+    if (now - (t.motionAt || 0) > 1500) t.el.classList.remove("motion");
+    const ago = t.motionAt ? Math.round((now - t.motionAt) / 1000) : null;
+    t.el.querySelector(".ago").textContent = ago === null ? "" : ago < 2 ? "· moving now" : ago < 120 ? `· moved ${ago}s ago` : `· moved ${Math.round(ago / 60)}m ago`;
+  }
+  if (mode === "follow") {
+    const moving = liveTiles().filter(t => now - (t.motionAt || 0) < 1500).sort((a, b) => b.score - a.score);
+    const best = moving[0];
+    if (best && best !== bigT && (!bigT || now - (bigT.motionAt || 0) > 3000)) spotlight(best);
+  }
+}, 400);
+function cycleNext() {
+  const list = liveTiles(); if (!list.length) return;
+  spotlight(list[(list.indexOf(bigT) + 1) % list.length]);
+}
+setInterval(() => { if (mode === "cycle" && !$("watch").hidden) cycleNext(); }, 6000);
+
+const stamp = () => new Date().toTimeString().slice(0, 8).replace(/:/g, "-");
+function saveBlob(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+}
+function snap(t) {
+  const v = t.video; if (!v.videoWidth) return;
+  const c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+  const x = c.getContext("2d"); x.drawImage(v, 0, 0);
+  x.fillStyle = "rgba(15,12,7,.7)"; x.fillRect(0, c.height - 44, c.width, 44);
+  x.fillStyle = "#f6ecd2"; x.font = "bold 24px sans-serif"; x.fillText(`${t.name} · ${new Date().toLocaleTimeString()}`, 14, c.height - 14);
+  c.toBlob(b => b && saveBlob(b, `${t.name} ${stamp()}.png`), "image/png");
+  t.el.animate?.([{ filter: "brightness(2.5)" }, { filter: "none" }], { duration: 300 });
+}
+function toggleRec(t, btn) {
+  if (t.rec) { t.rec.stop(); return; }
+  if (!window.MediaRecorder || !t.video.srcObject) { $("wStatus").textContent = "This browser can't record video. Try Chrome or a newer iPad."; return; }
+  const type = ["video/mp4", "video/webm;codecs=vp9", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+  const chunks = [];
+  let r;
+  try { r = new MediaRecorder(t.video.srcObject, type ? { mimeType: type } : undefined); } catch { $("wStatus").textContent = "Couldn't start recording."; return; }
+  r.ondataavailable = e => e.data.size && chunks.push(e.data);
+  r.onstop = () => {
+    t.rec = null; t.el.classList.remove("rec"); btn.textContent = "Record"; btn.classList.remove("on");
+    const mt = r.mimeType || type || "video/webm";
+    if (chunks.length) saveBlob(new Blob(chunks, { type: mt }), `${t.name} ${stamp()}.${mt.includes("mp4") ? "mp4" : "webm"}`);
+  };
+  r.start(1000); t.rec = r; t.el.classList.add("rec"); btn.textContent = "Stop rec"; btn.classList.add("on");
+}
+
+let gRun = false, gElapsed = 0, gLast = 0;
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+setInterval(() => { if (gRun) { const n = Date.now(); gElapsed += (n - gLast) / 1000; gLast = n; $("gTimer").textContent = mmss(gElapsed); } }, 250);
+$("gStart").onclick = () => { gRun = !gRun; gLast = Date.now(); $("gStart").textContent = gRun ? "Pause timer" : "Start timer"; $("gStart").classList.toggle("on", gRun); };
+$("gReset").onclick = () => { gElapsed = 0; gLast = Date.now(); $("gTimer").textContent = "00:00"; };
+$("motionBtn").onclick = () => {
+  motionOn = !motionOn; $("motionBtn").textContent = `Motion alerts: ${motionOn ? "on" : "off"}`; $("motionBtn").classList.toggle("on", motionOn);
+  if (!motionOn) tiles.forEach(t => t.el.classList.remove("motion"));
+};
+$("beepBtn").onclick = () => { beepOn = !beepOn; $("beepBtn").textContent = `Alert beep: ${beepOn ? "on" : "off"}`; $("beepBtn").classList.toggle("on", beepOn); if (beepOn) beep(); };
+$("followBtn").onclick = () => setMode("follow");
+$("cycleBtn").onclick = () => setMode("cycle");
+$("hideBtn").onclick = () => { const on = $("wall").classList.toggle("hide-empty"); $("hideBtn").classList.toggle("on", on); $("hideBtn").textContent = on ? "Show empty areas" : "Hide empty areas"; };
+addEventListener("keydown", e => {
+  if ($("watch").hidden || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) return;
+  const k = e.key.toLowerCase();
+  if (k >= "1" && k <= "9") { const t = [...$("wall").children][+k - 1]?._t; if (t) { setMode(null); spotlight(t); } }
+  else if (k === "0" || k === "escape") { setMode(null); spotlight(null); }
+  else if (k === "f") setMode("follow");
+  else if (k === "c") setMode("cycle");
+  else if (k === "m") $("motionBtn").click();
+});
+
 let joinPinned = false;
 $("showJoin").onclick = () => { joinPinned = !joinPinned; $("join").hidden = !joinPinned && tiles.size > 0; $("showJoin").classList.toggle("on", joinPinned); };
 $("newCode").onclick = () => startWatch(newRoom());
