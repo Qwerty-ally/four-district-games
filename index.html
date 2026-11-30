@@ -20,6 +20,7 @@
   --d3: #e9d79a;
   --d1: #c99636;
   --d7: #b9803f;
+  --d10: #dcb86a;
   --hurt: #c4432f;
   --heal: #8fcf86;
   --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
@@ -96,8 +97,9 @@ td.sub { color: var(--ash); font-size: .9rem; }
 .note { color: var(--ash); font-size: .9rem; margin-top: 1rem; max-width: 70ch; }
 
 /* Training */
-.picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
-@media (max-width: 640px) { .picker { grid-template-columns: repeat(2, 1fr); } }
+.picker { display: grid; grid-template-columns: repeat(5, 1fr); gap: .75rem; margin-bottom: 1.5rem; }
+@media (max-width: 700px) { .picker { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 420px) { .picker { grid-template-columns: repeat(2, 1fr); } }
 .pick { background: var(--coal-2); border: 2px solid var(--coal-3); padding: .8rem .5rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .35rem; transition: border-color .2s, transform .2s; }
 .pick svg { width: 72px; height: 72px; }
 .pick b { font-family: var(--display); font-size: 1.25rem; font-weight: 800; }
@@ -226,6 +228,14 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
       <path d="M74 74 L66 72 L72 66 Z M26 26 L34 28 L28 34 Z" fill="url(#gold)"/>
       <text x="50" y="55.5" text-anchor="middle" font-family="Big Shoulders Display, Impact, sans-serif" font-weight="900" font-size="15" fill="url(#gold)">4</text>
     </symbol>
+    <!-- D10: crossed Thunderclubs with a lightning bolt -->
+    <symbol id="sym-club" viewBox="0 0 100 100">
+      <use href="#ring"/>
+      <g stroke="url(#gold)" stroke-linecap="round"><path d="M28 82 L58 38" stroke-width="5"/><path d="M72 82 L42 38" stroke-width="5"/></g>
+      <ellipse cx="62" cy="31" rx="8" ry="14" transform="rotate(34 62 31)" fill="url(#gold)"/>
+      <ellipse cx="38" cy="31" rx="8" ry="14" transform="rotate(-34 38 31)" fill="url(#gold)"/>
+      <path d="M53 46 L44 62 H51 L46 78 L59 57 H52 L57 46 Z" fill="url(#gold)" stroke="#0d0a05" stroke-width="1.5"/>
+    </symbol>
     <!-- eliminated districts' emblems -->
     <clipPath id="netclip"><circle cx="50" cy="50" r="27"/></clipPath>
     <symbol id="sym-sword" viewBox="0 0 100 100"><use href="#ring"/><path d="M50 14 L55 22 V60 H45 V22 Z" fill="url(#gold)"/><rect x="35" y="60" width="30" height="5" fill="url(#gold)"/><rect x="47" y="65" width="6" height="15" fill="url(#gold)"/><circle cx="50" cy="83" r="4" fill="url(#gold)"/></symbol>
@@ -243,6 +253,7 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
     <symbol id="w-band" viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="19" ry="8" fill="none" stroke="url(#gold)" stroke-width="4" transform="rotate(-25 24 24)"/></symbol>
     <symbol id="w-knife" viewBox="0 0 48 48"><path d="M20 28 L40 6 L42 8 L40 16 L24 32 Z" fill="url(#gold)"/><path d="M18 26 L26 34 M21 31 L8 44" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/></symbol>
     <symbol id="w-long" viewBox="0 0 48 48"><path d="M5 43 L43 5" stroke="url(#gold)" stroke-width="4.5" stroke-linecap="round"/><path d="M14 34 L11 30 M30 18 L33 14" stroke="url(#gold)" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="w-club" viewBox="0 0 48 48"><path d="M7 43 L26 20" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/><ellipse cx="31" cy="13" rx="6" ry="11" transform="rotate(40 31 13)" fill="url(#gold)"/><path d="M40 26 L36 33 H40 L37 40" fill="none" stroke="url(#gold)" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="w-short" viewBox="0 0 48 48"><path d="M15 35 L33 13" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -250,13 +261,13 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
 <header class="hero">
   <div class="wrap">
     <div class="hero-grid"><div>
-    <div class="label">12 districts · 8 eliminated · 4 tributes left</div>
+    <div class="label">12 districts · 7 eliminated · 5 tributes left</div>
     <h1>The<br><span class="gold-text">Games</span></h1>
-    <p>Twelve districts entered. Eight are already out. Four friends remain in one arena. Every tribute starts with 3 lives. Each weapon takes away part of a life, medicine gives some back, and the last tribute standing wins.</p>
+    <p>Twelve districts entered. Seven are already out. Five friends remain in one arena. Every tribute starts with 3 lives. Each weapon takes away part of a life, medicine gives some back, and the last tribute standing wins.</p>
     </div><svg class="hero-seal" role="img" aria-label="Gold seal of The Games"><use href="#sym-seal"/></svg></div>
     <div class="rules">
       <div class="chip"><b>3</b> lives each</div>
-      <div class="chip"><b>7</b> weapons</div>
+      <div class="chip"><b>8</b> weapons</div>
       <div class="chip">Medicine <b>+1</b> life</div>
       <div class="chip">Use <b>anything</b> as a weapon</div>
     </div>
@@ -266,7 +277,7 @@ footer { padding-block: 2rem; color: var(--ash); font-size: .9rem; }
 <main>
   <section id="districts">
     <div class="wrap">
-      <div class="sec-head"><h2>The Districts</h2><span class="label">4 still in the arena · 8 eliminated</span></div>
+      <div class="sec-head"><h2>The Districts</h2><span class="label">5 still in the arena · 7 eliminated</span></div>
       <div class="districts" id="districtGrid"></div>
     </div>
   </section>
@@ -339,12 +350,14 @@ const DISTRICTS = [
   { num: 3,  name: "Emily", spec: "Guns", sym: "sym-gun", c: "--d3", motto: "Locked on target.", weapon: "gun" },
   { num: 1,  name: "Leila", spec: "Whips", sym: "sym-whip", c: "--d1", motto: "Crack first, ask later.", weapon: "whip" },
   { num: 7,  name: "Arvin", spec: "Projectiles", sym: "sym-proj", c: "--d7", motto: "Anything can be thrown.", weapon: "band" },
+  { num: 10, name: "Jesse", spec: "Thunderclubs", sym: "sym-club", c: "--d10", motto: "You hear it before you feel it.", weapon: "club" },
 ];
 const WEAPONS = [
   { id: "bow",   name: "Bow and Arrow", dmg: 3, label: "1",   d: 12,  sub: "A ruler or a bent hanger" },
   { id: "gun",   name: "Gun",           dmg: 3, label: "1",   d: 3,   sub: "A spray bottle or a TV remote" },
   { id: "whip",  name: "Whip",          dmg: 2, label: "2/3", d: 1,   sub: "A jump rope, scarf or belt" },
   { id: "band",  name: "Rubber Band",   dmg: 2, label: "2/3", d: 7,   sub: "A hair tie or a balled-up sock" },
+  { id: "club",  name: "Thunderclubs",  dmg: 2, label: "2/3", d: 10,  sub: "Wooden bangers, a rolling pin or wooden spoons" },
   { id: "knife", name: "Knife",         dmg: 2, label: "2/3", d: null, sub: "A spoon or folded cardboard" },
   { id: "long",  name: "Long Stick",    dmg: 1, label: "1/3", d: null, sub: "A broom or a pool noodle" },
   { id: "short", name: "Short Stick",   dmg: 1, label: "1/3", d: null, sub: "A pencil or a wooden spoon" },
@@ -367,7 +380,6 @@ const OUT = [
   { num: 6,  spec: "Maces",      sym: "sym-mace" },
   { num: 8,  spec: "Axes",       sym: "sym-axe" },
   { num: 9,  spec: "Sickles",    sym: "sym-sickle" },
-  { num: 10, spec: "Slingshots", sym: "sym-sling" },
   { num: 11, spec: "Nets",       sym: "sym-net" },
 ];
 const xmark = `<svg class="xmark" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 18 L82 82 M82 18 L18 82" stroke="var(--hurt)" stroke-width="6" stroke-linecap="round"/></svg>`;
@@ -420,6 +432,8 @@ const POSES = {
              g: `<path d="M68 50 L86 45 L84 50 Z" fill="url(#gold)"/>` + G("M64 51 L70 49", 4) },
   poke:    { h: [45, 28], s: [[45,36,45,66],[45,44,62,48],[45,44,56,53],[45,66,34,96],[45,66,56,96]],
              g: G("M36 56 L122 38", 4) },
+  smash:   { h: [45, 28], s: [[45,36,46,66],[45,44,60,24],[45,44,62,30],[46,66,34,96],[46,66,58,96]],
+             g: G("M60 26 L74 10", 6) + `<ellipse cx="76" cy="8" rx="5" ry="9" transform="rotate(40 76 8)" fill="url(#gold)"/>` + G("M86 16 L92 22 M88 6 L96 6 M84 26 L90 32", 1.8) },
   crouch:  { h: [50, 58], s: [[50,66,42,80],[42,80,54,88],[54,88,54,98],[42,80,36,98],[49,70,62,74]],
              g: `<rect x="64" y="64" width="26" height="34" fill="none" stroke="url(#gold)" stroke-width="2.4"/>` + G("M62 74 L78 72", 2) },
 };
@@ -468,6 +482,12 @@ const DRILLS = {
     { title: "Can knockoff", pose: "throw", target: "can", dist: "6 STEPS", reps: "Knock it off 3 times", how: "Put a can or cup on a table 6 steps away. Shoot or throw until it falls off." },
     { title: "Three in a row", pose: "throw", target: "three", reps: "Hit all 3 targets", how: "Set three targets at different heights. Hit them in order, top to bottom, without missing." },
     { title: "Weak hand", pose: "throw", target: "target", dist: "4 STEPS", reps: "3 hits", how: "Throw with the hand you don't normally use. In the arena you might not get to pick." },
+  ],
+  10: [
+    { title: "Thunder guard", pose: "block", target: "none", reps: "Hold 10 seconds × 3", how: "Hold a Thunderclub in each hand, crossed in front of your chest. This is your shield. Practice snapping into it fast." },
+    { title: "Drum roll", pose: "smash", target: "target", reps: "20 hits in 10 seconds", how: "Hit a pillow or cushion as fast as you can, switching hands every hit. Loud is good. Scare them first." },
+    { title: "Crash and dodge", pose: "smash", target: "cone", dist: "2 STEPS", reps: "5 rounds", how: "Step in, bang the cone or bottle once, then jump back 2 steps before anyone can hit you back." },
+    { title: "Double thunder", pose: "smash", target: "pair", reps: "5 combos", how: "Hit the high target with one club and the low target with the other, one right after the other." },
   ],
 };
 const SHARED = [
