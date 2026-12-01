@@ -103,6 +103,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .gift span { font-size: 12px; color: var(--ash); }
 .gift[aria-pressed="true"] { border-color: var(--gold); background: linear-gradient(180deg, rgba(217,173,66,.16), var(--coal)); }
 .gift.med b { color: var(--ok); }
+.gift.watch b { color: var(--gold); }
 .sheet select { background: var(--coal); border: 1px solid var(--coal-3); padding: .6rem; }
 .sheet .row { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
 .gift-code { font-family: var(--mono); font-size: clamp(3rem, 14vw, 5rem); letter-spacing: .25em; text-align: center; color: var(--gold); border: 2px dashed var(--gold); padding: .5rem; }
@@ -539,13 +540,7 @@ let started = false, counting = false; const conns = new Set(), connByPeer = new
 /* ---- Sponsor gifts ---- */
 const GIFTS = [
   { id: "med", name: "Medicine", note: "Heals 1 life", cls: "med" },
-  { id: "bow", name: "Bow and Arrow", note: "1 life per hit" },
-  { id: "gun", name: "Gun", note: "1 life per hit" },
-  { id: "whip", name: "Whip", note: "2/3 life per hit" },
-  { id: "band", name: "Rubber Band", note: "2/3 life per hit" },
-  { id: "knife", name: "Knife", note: "2/3 life per hit" },
-  { id: "long", name: "Long Stick", note: "1/3 life per hit" },
-  { id: "short", name: "Short Stick", note: "1/3 life per hit" },
+  { id: "watch", name: "Watch", note: "30 seconds looking at the cams to see where everyone is hiding", cls: "watch" },
 ];
 const TRIBUTE_NAMES = ["Finn", "Emily", "Leila", "Arvin", "Jesse"];
 let giftLog = [];
@@ -738,7 +733,7 @@ function renderShop(gifts) {
   shopCount = gifts.length;
   p.innerHTML = `<div class="label">Sponsor Shop · gifts to hand out</div>
     <p class="hint">A tribute must tell you the code. Only hand over the gift if it matches, then tap Given.</p>
-    ${gifts.length ? gifts.map(g => `<div class="shop-item"><code>${escH(g.code)}</code><div><b>${escH(g.gift)}</b><span>for ${escH(g.to)}</span></div><button class="btn small primary" type="button" data-code="${escH(g.code)}">Given</button></div>`).join("")
+    ${gifts.length ? gifts.map(g => `<div class="shop-item"><code>${escH(g.code)}</code><div><b>${escH(g.gift)}</b><span>for ${escH(g.to)}${g.gift === "Watch" ? " · show them the cams for 30 seconds" : ""}</span></div><button class="btn small primary" type="button" data-code="${escH(g.code)}">Given</button></div>`).join("")
       : `<p class="hint">No gifts waiting right now.</p>`}`;
 }
 $("shopPanel").addEventListener("click", e => {
