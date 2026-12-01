@@ -222,6 +222,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     <button class="btn small" type="button" id="cycleBtn">Auto-cycle</button>
     <button class="btn small" type="button" id="hideBtn">Hide empty areas</button>
     <button class="btn small" type="button" id="soonBtn">Starting soon</button>
+    <button class="btn small" type="button" id="movieBtn">Film movie</button>
   </div>
   <div class="keys">Keys: 1–9 show that area big · 0 show all · F follow action · C auto-cycle · M motion alerts</div>
   <div class="join" id="join">
@@ -668,6 +669,7 @@ renderGifts();
 function broadcast() { conns.forEach(c => { try { c.open && c.send({ type: "state", started }); } catch {} }); }
 function setSoon() {
   started = false; counting = false;
+  movieStop();
   $("soon").hidden = false;
   $("soon").innerHTML = $("soon").dataset.tpl || $("soon").innerHTML;
   $("soon").dataset.tpl = $("soon").innerHTML;
@@ -691,11 +693,77 @@ function goShow() {
     counting = false; started = true;
     s.hidden = true; $("soonBtn").classList.remove("on");
     setMode(null); spotlight(null);
+    movieStart();
     gElapsed = 0; gLast = Date.now(); gRun = true; nextAnn = ANN_EVERY; $("gTimer").textContent = "00:00"; $("gStart").textContent = "Pause timer"; $("gStart").classList.add("on");
     broadcast();
   }, steps.length * 1000);
 }
 $("soonBtn").onclick = () => setSoon();
+
+/* ---- Game movie: films every camera from GO and saves one video ---- */
+var movie = null;
+function movieStart() {
+  if (movie || !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) { if (!window.MediaRecorder) $("wStatus").textContent = "This browser can't make a movie. Use Chrome."; return; }
+  const W = 1280, H = 720, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d"), vs = c.captureStream(20);
+  let ac = null, dest = null; const mixed = new Set();
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); dest = ac.createMediaStreamDestination(); } catch {}
+  const mix = () => {
+    if (!dest) return;
+    tiles.forEach(t => { const s = t.video.srcObject; if (s && !mixed.has(s) && s.getAudioTracks().length) { try { ac.createMediaStreamSource(s).connect(dest); mixed.add(s); } catch {} } });
+  };
+  mix();
+  const stream = new MediaStream([...vs.getVideoTracks(), ...(dest ? dest.stream.getAudioTracks() : [])]);
+  const type = ["video/mp4;codecs=avc1,mp4a", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].find(m => MediaRecorder.isTypeSupported(m)) || "";
+  let r;
+  try { r = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 2000000 }); } catch { $("wStatus").textContent = "Couldn't start the movie."; return; }
+  const chunks = [], t0 = Date.now();
+  r.ondataavailable = e => e.data.size && chunks.push(e.data);
+  r.onstop = () => {
+    const mt = r.mimeType || type || "video/webm";
+    if (chunks.length) saveBlob(new Blob(chunks, { type: mt }), `The Games movie ${stamp()}.${mt.includes("mp4") ? "mp4" : "webm"}`);
+    try { ac && ac.close(); } catch {}
+  };
+  const draw = () => {
+    const sec = (Date.now() - t0) / 1000;
+    x.fillStyle = "#0f0c07"; x.fillRect(0, 0, W, H);
+    if (sec < 3) {
+      x.textAlign = "center"; x.fillStyle = "#d9ad42"; x.font = "900 120px 'Big Shoulders Display', sans-serif"; x.fillText("THE GAMES", W / 2, H / 2 + 20);
+      x.fillStyle = "#f6ecd2"; x.font = "28px sans-serif"; x.fillText(new Date().toLocaleDateString(), W / 2, H / 2 + 80); x.textAlign = "left";
+      return;
+    }
+    const live = [...tiles.values()].filter(t => t.video.videoWidth);
+    const big = bigT && live.includes(bigT) ? [bigT] : live;
+    const n = big.length || 1, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
+    const cw = W / cols, ch = (H - 40) / rows;
+    big.forEach((t, i) => {
+      const cx = (i % cols) * cw, cy = 40 + Math.floor(i / cols) * ch, v = t.video;
+      const s = Math.min(cw / v.videoWidth, ch / v.videoHeight), dw = v.videoWidth * s, dh = v.videoHeight * s;
+      try { x.drawImage(v, cx + (cw - dw) / 2, cy + (ch - dh) / 2, dw, dh); } catch {}
+      x.fillStyle = "rgba(15,12,7,.75)"; x.fillRect(cx + 6, cy + 6, Math.min(cw - 12, 12 + t.name.length * 11), 26);
+      x.fillStyle = "#f6ecd2"; x.font = "bold 16px sans-serif"; x.fillText(t.name, cx + 12, cy + 25);
+    });
+    if (!live.length) { x.textAlign = "center"; x.fillStyle = "#8a826f"; x.font = "28px sans-serif"; x.fillText("No cameras", W / 2, H / 2); x.textAlign = "left"; }
+    x.fillStyle = "#0f0c07"; x.fillRect(0, 0, W, 40);
+    x.fillStyle = "#d9ad42"; x.font = "900 26px 'Big Shoulders Display', sans-serif"; x.fillText("THE GAMES", 14, 29);
+    x.textAlign = "right"; x.fillStyle = "#f6ecd2"; x.font = "bold 22px monospace"; x.fillText(mmss(gElapsed), W - 14, 28); x.textAlign = "left";
+    const fallen = typeof deaths === "object" ? Object.keys(deaths) : [];
+    if (fallen.length) { x.fillStyle = "#e0573f"; x.font = "bold 16px sans-serif"; x.fillText("Fallen: " + fallen.join(", "), 200, 27); }
+  };
+  const timer = setInterval(() => { draw(); if (Math.random() < .05) mix(); }, 50);
+  r.start(2000);
+  movie = { r, timer, t0 };
+  $("movieBtn").textContent = "● Filming · Stop and save movie"; $("movieBtn").classList.add("on");
+}
+function movieStop() {
+  if (!movie) return;
+  clearInterval(movie.timer); try { movie.r.stop(); } catch {}
+  movie = null;
+  $("movieBtn").textContent = "Film movie"; $("movieBtn").classList.remove("on");
+}
+$("movieBtn").onclick = () => movie ? movieStop() : movieStart();
+setInterval(() => { if (movie) $("movieBtn").textContent = `● Filming ${mmss((Date.now() - movie.t0) / 1000)} · Stop and save movie`; }, 1000);
+addEventListener("beforeunload", e => { if (movie) { e.preventDefault(); e.returnValue = ""; } });
 
 let joinPinned = false;
 $("showJoin").onclick = () => { joinPinned = !joinPinned; $("join").hidden = !joinPinned && tiles.size > 0; $("showJoin").classList.toggle("on", joinPinned); };
