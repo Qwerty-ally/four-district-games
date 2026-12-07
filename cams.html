@@ -148,6 +148,21 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .ann .face.new span::after { content: " · new"; color: var(--live); }
 .ann p { margin: 0; color: var(--ash); }
 @keyframes popin { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+.intv-picks { display: flex; flex-wrap: wrap; gap: .4rem; }
+.intv-picks .btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: linear-gradient(180deg, rgba(217,173,66,.16), var(--coal)); }
+.qbox { border: 2px solid var(--gold); background: var(--coal); padding: .9rem 1rem; display: flex; flex-direction: column; gap: .3rem; }
+.qbox .q { font-family: var(--display); font-weight: 900; font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1.05; }
+.qbox.on { box-shadow: 0 0 0 3px rgba(224,71,58,.5); border-color: var(--live); }
+.intv-btns { display: flex; flex-wrap: wrap; gap: .45rem; }
+.qview { position: fixed; inset: 0; z-index: 20; background: radial-gradient(circle at 50% 40%, #2a1f0c, var(--coal) 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; text-align: center;
+  padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px)); }
+.qview .who { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 7vw, 4rem); text-transform: uppercase; color: var(--gold); }
+.qview .q { font-family: var(--display); font-weight: 900; font-size: clamp(2.6rem, 8vw, 6.5rem); line-height: 1.02; max-width: 22ch; text-wrap: balance; }
+.qview .q.wait { color: var(--ash); font-size: clamp(2rem, 6vw, 4rem); }
+.qview .pop { animation: popin .4s ease-out; }
+.qview .qfoot { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; justify-content: center; }
+.roles { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 760px) { .roles { grid-template-columns: 1fr; } }
 .go-btn { font-family: var(--display); font-size: 1.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; padding: .5rem 1.6rem; }
 .areas { display: grid; grid-template-columns: repeat(2, 1fr); gap: .5rem; }
 .area { background: var(--coal-2); border: 2px solid var(--coal-3); padding: .8rem .6rem; cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.25rem; text-transform: uppercase; text-align: left; }
@@ -185,7 +200,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 <section class="home" id="home">
   <div class="label">The Games · Gamemaker</div>
   <h1>Arena <span class="gold">Cams</span></h1>
-  <p>Turn phones and iPads into cameras around the arena and watch them all on one screen. Open this page on every device. Pick <b>Watch screen</b> on the one you'll watch from, and <b>Camera</b> on the rest.</p>
+  <p>Turn phones and iPads into cameras around the arena and watch them all on one screen. Open this page on every device. Pick <b>Watch screen</b> on the one you'll watch from, <b>Camera</b> on the rest, and <b>Question screen</b> on the one tributes read interview questions from.</p>
   <div class="roles">
     <button class="role" type="button" id="goWatch">
       <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="8" width="18" height="13"/><rect x="26" y="8" width="18" height="13"/><rect x="4" y="25" width="18" height="13"/><rect x="26" y="25" width="18" height="13"/></svg>
@@ -194,6 +209,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     <button class="role" type="button" id="goCam">
       <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="12" width="28" height="24" rx="3"/><path d="M32 20 L44 13 V35 L32 28 Z"/></svg>
       <h2>Camera</h2><span>Use this on each iPhone, iPad or laptop you set up around the arena.</span>
+    </button>
+    <button class="role" type="button" id="goQs">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="4" y="6" width="40" height="28" rx="2"/><path d="M18 42 H30 M24 34 V42"/><path d="M19 15 a5 5 0 1 1 7 4.5 c-1.5 .8 -2 1.6 -2 3.5"/><circle cx="24" cy="28" r="1.2" fill="currentColor"/></svg>
+      <h2>Question screen</h2><span>For tribute interviews. Put this device where the tribute can read it. Questions show up here, not on the cameras.</span>
     </button>
   </div>
   <p class="label">All devices work best on the same Wi-Fi. Video goes straight between devices and isn't recorded.</p>
@@ -260,6 +279,20 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     <p class="label" style="margin:0">Mark a tribute when they're out. Every camera shows who has fallen every 5 minutes of game time, so players only find out at the announcement.</p>
     <div class="trib-grid" id="tribGrid"></div>
   </div>
+  <div class="fallen-panel">
+    <div class="fallen-head">
+      <h3>Tribute <span class="gold">interviews</span></h3>
+      <span class="label" id="intvState">Not showing</span><span class="spacer"></span><span class="label" id="qsCount">No question screen connected</span>
+    </div>
+    <p class="label" style="margin:0">Set up another device as the Question screen (open this page and tap Question screen, then type the room code). Pick a tribute, then tap Show question. It only shows on the Question screen, not on the cameras.</p>
+    <div class="intv-picks" id="intvPicks"></div>
+    <div class="qbox" id="intvBox"><span class="label" id="intvNum"></span><div class="q" id="intvQ"></div></div>
+    <div class="intv-btns">
+      <button class="btn small" type="button" id="intvPrev">Previous</button>
+      <button class="btn small" type="button" id="intvNext">Next question</button>
+      <button class="btn small primary" type="button" id="intvShow">Show question</button>
+    </div>
+  </div>
   <div class="gifts">
     <h3>Sponsor <span class="gold">gifts</span></h3>
     <p class="label" style="margin:0 0 .6rem">Tap Sponsor on any camera to send a gift. The tribute takes the code to the Sponsor Shop, and the shop only hands it over if the code matches. Codes marked given at the shop get checked off here automatically.</p>
@@ -282,6 +315,23 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   <p class="err" id="camErr"></p>
   <button class="btn" type="button" id="camBack">Back</button>
 </section>
+
+<!-- QUESTION SCREEN -->
+<section class="cam" id="qs" hidden>
+  <div class="label">The Games · Interviews</div>
+  <h1>Question <span class="gold">screen</span></h1>
+  <p style="margin:0;color:var(--ash)">This device shows the interview questions. Put it where the tribute being interviewed can read it.</p>
+  <label class="field" for="qsRoom"><span class="label">Room code (on the watch screen)</span><input id="qsRoom" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></label>
+  <button class="btn primary" type="button" id="qsGo" style="font-size:1.2rem;padding:.9rem">Connect</button>
+  <p class="err" id="qsErr"></p>
+  <button class="btn" type="button" id="qsBack">Back</button>
+</section>
+<div class="qview" id="qview" hidden>
+  <div class="label" id="qvTop">The Games · Interviews</div>
+  <div class="who" id="qvWho"></div>
+  <div class="q wait" id="qvQ">Waiting for the next question…</div>
+  <div class="qfoot"><span class="pill wait" id="qvPill">Connecting…</span><button class="btn small" type="button" id="qvFull">Full screen</button><button class="btn small" type="button" id="qvStop">Stop</button></div>
+</div>
 
 <!-- CAMERA LIVE -->
 <div class="live-view" id="live" hidden>
@@ -311,7 +361,7 @@ const SHOP = "sponsor shop";
 const CH = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newRoom = () => Array.from({ length: 4 }, () => CH[Math.floor(Math.random() * CH.length)]).join("");
 const peerIdFor = room => "thegames-arena-" + room.toLowerCase();
-const show = id => ["home", "watch", "cam", "live"].forEach(s => $(s).hidden = s !== id);
+const show = id => ["home", "watch", "cam", "live", "qs", "qview"].forEach(s => $(s).hidden = s !== id);
 const guessName = () => /iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 ? "iPad" : /iPhone/.test(navigator.userAgent) ? "iPhone" : "Chrome";
 
 function watchIce(call, { onLive, onLost, onDead }) {
@@ -353,11 +403,11 @@ function startWatch(room) {
   });
   wPeer.on("connection", conn => {
     conns.add(conn); connByPeer.set(conn.peer, conn);
-    conn.on("open", () => { try { conn.send({ type: "state", started }); } catch {} });
+    conn.on("open", () => { try { if (isQsConn(conn)) { conn.send(intvMsg()); qsCount(); } else conn.send({ type: "state", started }); } catch {} });
     conn.on("data", d => { if (d && d.type === "go") goShow(); else if (d && d.type === "soon") setSoon(); });
     conn.on("open", () => { if (isShopConn(conn)) syncShop(); });
     conn.on("data", d => { if (d && d.type === "redeem") redeem(d.code); });
-    const drop = () => { conns.delete(conn); if (connByPeer.get(conn.peer) === conn) connByPeer.delete(conn.peer); };
+    const drop = () => { conns.delete(conn); qsCount(); if (connByPeer.get(conn.peer) === conn) connByPeer.delete(conn.peer); };
     conn.on("close", drop);
     conn.on("error", drop);
   });
@@ -558,6 +608,7 @@ $("giftLog").addEventListener("click", e => {
   const b = e.target.closest("[data-gi]"); if (!b) return;
   const g = giftLog[+b.dataset.gi]; g.done = !g.done; saveGifts(); renderGifts(); syncShop();
 });
+const isQsConn = c => ((c.metadata && c.metadata.name) || "") === "Question screen";
 const isShopConn = c => ((c.metadata && c.metadata.name) || "").toLowerCase() === SHOP;
 function syncShop() {
   const pending = giftLog.filter(g => !g.done);
@@ -663,6 +714,52 @@ $("annClear").onclick = () => {
   deaths = {}; saveDeaths(); renderTribs();
 };
 renderTribs();
+
+/* ---- Tribute interviews: questions pop up on every camera ---- */
+const INTERVIEW = {
+  Finn:  ["District 12, your motto is \"Never misses twice.\" Have you ever missed even once?", "You're dressed as The Archer. Who's the first tribute you'd aim at, and why?"],
+  Emily: ["You're The Sharpshooter. How many darts do you think it takes to win?", "If you could save only one dart for the very end, who is it for?"],
+  Leila: ["\"Crack first, ask later.\" What's the first thing you'll do when the Games start?", "Who's the fastest tribute in the arena, and can your whip catch them?"],
+  Arvin: ["\"Anything can be thrown.\" What's the weirdest thing you'd throw in the arena?", "You've got rubber bands up both arms. How many shots before you run out?"],
+  Jesse: ["\"You hear it before you feel it.\" How loud are the Thunderclubs going to be?", "Long stick or short stick: which is your favorite, and why?"],
+};
+const ASK_ALL = [
+  "Who is your biggest threat, and why?",
+  "Where are you going to hide first?",
+  "Will you team up with anyone, or go alone?",
+  "What will you do with the $20 if you win?",
+  "Say something to the other tributes, right to the camera.",
+];
+const iv = { name: TRIBS[0].name, i: 0, on: false };
+const qsFor = n => [...INTERVIEW[n], ...ASK_ALL];
+function intvMsg() {
+  if (!iv.on) return { type: "interview", hide: true };
+  const t = TRIBS.find(x => x.name === iv.name), qs = qsFor(iv.name);
+  return { type: "interview", name: iv.name, d: t.d, q: qs[iv.i], n: iv.i + 1, total: qs.length };
+}
+function sendIntv() { const m = intvMsg(); conns.forEach(c => { try { c.open && isQsConn(c) && c.send(m); } catch {} }); }
+function qsCount() {
+  const n = [...conns].filter(isQsConn).length;
+  $("qsCount").textContent = n ? `${n} question screen${n > 1 ? "s" : ""} connected` : "No question screen connected";
+  $("qsCount").style.color = n ? "var(--ok)" : "";
+}
+function renderIntv() {
+  const qs = qsFor(iv.name), t = TRIBS.find(x => x.name === iv.name);
+  $("intvPicks").innerHTML = TRIBS.map(x => `<button class="btn small" type="button" data-iv="${x.name}" aria-pressed="${x.name === iv.name}">${x.name} · D${x.d}</button>`).join("");
+  $("intvNum").textContent = `${t.name} · District ${t.d} · question ${iv.i + 1} of ${qs.length}`;
+  $("intvQ").textContent = qs[iv.i];
+  $("intvBox").classList.toggle("on", iv.on);
+  $("intvShow").textContent = iv.on ? "Hide question" : "Show question";
+  $("intvState").textContent = iv.on ? "● Showing on the question screen" : "Not showing";
+  $("intvState").style.color = iv.on ? "var(--live)" : "";
+}
+const intvChanged = () => { renderIntv(); if (iv.on) sendIntv(); };
+$("intvPicks").addEventListener("click", e => { const b = e.target.closest("[data-iv]"); if (!b) return; iv.name = b.dataset.iv; iv.i = 0; intvChanged(); });
+$("intvPrev").onclick = () => { const n = qsFor(iv.name).length; iv.i = (iv.i - 1 + n) % n; intvChanged(); };
+$("intvNext").onclick = () => { iv.i = (iv.i + 1) % qsFor(iv.name).length; intvChanged(); };
+$("intvShow").onclick = () => { iv.on = !iv.on; renderIntv(); sendIntv(); };
+renderIntv();
+
 function closeSponsor() { $("sponsor").hidden = true; $("sheet").innerHTML = ""; }
 $("sponsor").addEventListener("click", e => { if (e.target.id === "sponsor") closeSponsor(); });
 renderGifts();
@@ -907,6 +1004,50 @@ function stopCam() {
   show("cam");
 }
 
+/* ---------------- QUESTION SCREEN ---------------- */
+let qPeer = null, qConn = null, qRoom = "", qOn = false, qRetry = null;
+function qPill(t, c) { $("qvPill").textContent = t; $("qvPill").className = "pill " + c; }
+function qsStart() {
+  qRoom = $("qsRoom").value.trim().toUpperCase();
+  if (qRoom.length !== 4) { $("qsErr").textContent = "Type the 4-letter room code from the watch screen."; return; }
+  $("qsErr").textContent = ""; store.set("arena-room", qRoom);
+  qOn = true; show("qview"); keepAwake(); qShow({ hide: true }); qPill("Connecting…", "wait");
+  qPeer = new Peer({ debug: 0 });
+  qPeer.on("open", qConnect);
+  qPeer.on("disconnected", () => { if (qOn) setTimeout(() => qPeer && !qPeer.destroyed && qPeer.reconnect(), 2000); });
+  qPeer.on("error", e => { if (!qOn) return; qPill(e.type === "peer-unavailable" ? "Waiting for watch screen…" : "No connection. Retrying…", e.type === "peer-unavailable" ? "wait" : "bad"); qLater(); });
+}
+function qLater() { clearTimeout(qRetry); qRetry = setTimeout(qConnect, 3000); }
+function qConnect() {
+  if (!qOn || !qPeer || qPeer.disconnected) return;
+  const c = qPeer.connect(peerIdFor(qRoom), { reliable: true, metadata: { name: "Question screen" } });
+  qConn = c;
+  c.on("open", () => qPill("Connected", "ok"));
+  c.on("data", d => { if (d && d.type === "interview") qShow(d); });
+  const lost = () => { if (qConn === c && qOn) { qPill("Reconnecting…", "wait"); qLater(); } };
+  c.on("close", lost); c.on("error", lost);
+}
+function qShow(d) {
+  const q = $("qvQ");
+  if (d.hide) { $("qvWho").textContent = ""; $("qvTop").textContent = "The Games · Interviews"; q.className = "q wait"; q.textContent = "Waiting for the next question…"; return; }
+  $("qvTop").textContent = `District ${d.d} · question ${d.n} of ${d.total}`;
+  $("qvWho").textContent = d.name;
+  q.className = "q gold pop"; q.textContent = d.q;
+}
+function qsStop() {
+  qOn = false; clearTimeout(qRetry);
+  try { qConn && qConn.close(); } catch {}
+  try { qPeer && qPeer.destroy(); } catch {}
+  qPeer = qConn = null;
+  try { wake && wake.release(); } catch {}
+  show("qs");
+}
+$("goQs").onclick = () => { show("qs"); $("qsRoom").value = store.get("arena-room") || ""; };
+$("qsGo").onclick = qsStart;
+$("qsBack").onclick = () => show("home");
+$("qvStop").onclick = qsStop;
+$("qvFull").onclick = () => { const d = document.documentElement; (document.fullscreenElement ? document.exitFullscreen() : (d.requestFullscreen || d.webkitRequestFullscreen).call(d))?.catch?.(() => {}); };
+
 /* ---------------- ROUTING ---------------- */
 $("goWatch").onclick = () => startWatch();
 $("goCam").onclick = () => openCamSetup();
@@ -930,6 +1071,7 @@ function openCamSetup(room) {
 const q = new URLSearchParams(location.search);
 if (q.get("role") === "cam") openCamSetup((q.get("room") || "").toUpperCase());
 else if (q.get("role") === "watch") startWatch();
+else if (q.get("role") === "questions") { show("qs"); $("qsRoom").value = (q.get("room") || "").toUpperCase(); }
 else show("home");
 </script>
 </body>
